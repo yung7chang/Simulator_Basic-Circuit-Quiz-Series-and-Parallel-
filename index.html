@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基本電路測驗(基本電子零件/串並聯) - 后綜高中生活科技</title>
+<style>
+/* ===== 基礎配色與全域重置 ===== */
+:root {
+  --bg: #f0f7ff;
+  --card: #ffffff;
+  --border: #c5dcf3;
+  --primary: #0b4fa3;
+  --primary-hover: #083b7a;
+  --primary-light: #e0eefc;
+  --accent: #1d6fd1;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --error: #dc2626;
+  --error-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --text: #0f172a;
+  --muted: #475569;
+  --grid: #dcebfa;
+  --radius: 14px;
+  --shadow: 0 4px 16px rgba(11, 79, 163, 0.08);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ===== 外殼容器 ===== */
+.app-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+/* ===== 頂部固定工具列 ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-bottom: 2px solid var(--border);
+  box-shadow: 0 2px 10px rgba(11, 79, 163, 0.06);
+  padding: 10px 16px;
+}
+
+.topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.brand p {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.student-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.student-info label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.student-info input {
+  width: 72px;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #f8fbff;
+  color: var(--text);
+}
+
+.student-info input[name="name"] { width: 104px; }
+.student-info input:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-pill {
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.progress-bar-bg {
+  width: 68px;
+  height: 8px;
+  background: #cbd5e1;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+/* ===== 按鈕共用樣式（觸控友善） ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #166534; }
+.btn-outline { background: #fff; color: var(--primary); border-color: var(--border); }
+.btn-outline:hover { background: var(--primary-light); border-color: var(--primary); }
+.btn-warn { background: var(--warn-bg); color: #92400e; border-color: #fcd34d; }
+.btn-danger { background: var(--error-bg); color: var(--error); border-color: #fca5a5; }
+.btn-sm { min-height: 36px; padding: 4px 12px; font-size: 0.88rem; border-radius: 8px; }
+
+/* ===== 主內容區與自適應頁籤 ===== */
+.container {
+  width: 100%;
+  padding: 14px 16px 40px;
+}
+
+.tabs-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tabs-nav.has-summary {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (max-width: 979px) {
+  .tabs-nav,
+  .tabs-nav.has-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    flex: 1 1 160px;
+  }
+}
+
+.tab-btn {
+  min-height: 46px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  line-height: 1.25;
+  transition: all 0.15s;
+}
+
+.tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+.tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(11, 79, 163, 0.22);
+}
+
+.tab-btn.done-badge::after {
+  content: "✓";
+  font-size: 0.78rem;
+  background: var(--success);
+  color: #fff;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-btn.active.done-badge::after { background: #fff; color: var(--primary); }
+.tab-btn.score-tab { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+.tab-btn.score-tab.active { background: var(--success); color: #fff; }
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid var(--primary-light);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.task-desc {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: #334155;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.badge-blue { background: var(--primary-light); color: var(--primary); }
+.badge-green { background: var(--success-bg); color: var(--success); }
+.badge-red { background: var(--error-bg); color: var(--error); }
+.badge-warn { background: var(--warn-bg); color: #92400e; }
+
+/* ===== 第 1 大題：選擇題 ===== */
+.mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 1080px) {
+  .mcq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.mcq-card {
+  background: #f8fbff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcq-card.correct { border-color: var(--success); background: #f0fdf4; }
+.mcq-card.wrong { border-color: var(--error); background: #fef2f2; }
+
+.mcq-q-title {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.mcq-figure {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 118px;
+  overflow-x: auto;
+}
+
+.mcq-options { display: flex; flex-direction: column; gap: 8px; }
+
+.mcq-opt {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.12s;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mcq-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.mcq-opt.selected { border-color: var(--primary); background: #dbeafe; color: var(--primary); }
+.mcq-opt.opt-correct { border-color: var(--success); background: var(--success-bg); color: #14532d; }
+.mcq-opt.opt-wrong { border-color: var(--error); background: var(--error-bg); color: #7f1d1d; }
+
+.mcq-opt-key {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.mcq-opt.selected .mcq-opt-key { background: var(--primary); color: #fff; }
+.mcq-opt.opt-correct .mcq-opt-key { background: var(--success); color: #fff; }
+.mcq-opt.opt-wrong .mcq-opt-key { background: var(--error); color: #fff; }
+
+.explain-box {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #78350f;
+}
+
+/* ===== 第 2~5 大題：互動電路模擬器 ===== */
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  background: #eef6ff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mode-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mode-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 979px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.toolbox {
+  background: #f8fbff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  width: 100%;
+}
+
+.toolbox-title {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 979px) {
+  .tool-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+.tool-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  min-height: 52px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+
+.tool-card:hover { border-color: var(--primary); }
+.tool-card.active {
+  border-color: var(--primary);
+  background: #dbeafe;
+  box-shadow: 0 0 0 2px rgba(11, 79, 163, 0.18);
+}
+
+.tool-name { font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+.tool-sub { font-size: 0.78rem; color: var(--muted); }
+
+.canvas-wrap {
+  width: 100%;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.circuit-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background-color: #fafdff;
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  touch-action: manipulation;
+}
+
+.svg-label {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  user-select: none;
+}
+
+.hint-banner {
+  background: #e0f2fe;
+  border-top: 1.5px solid #bae6fd;
+  padding: 9px 14px;
+  font-size: 0.9rem;
+  color: #0c4a6e;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* SVG 互動樣式 */
+.svg-slot-box { cursor: pointer; }
+.svg-slot-box:hover rect.slot-hit { fill: rgba(11, 79, 163, 0.09); stroke: #0b4fa3; }
+.svg-term { cursor: pointer; }
+.svg-term:hover circle.term-dot { r: 11; stroke: #0b4fa3; stroke-width: 3; }
+.svg-wire { cursor: pointer; }
+.svg-wire:hover line.wire-vis { stroke: #dc2626 !important; }
+.svg-pol-badge, .svg-flip-btn { cursor: pointer; user-select: none; }
+
+@keyframes flowDash {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.current-flow {
+  stroke-dasharray: 8 16;
+  animation: flowDash 0.7s linear infinite;
+}
+
+/* ===== 交卷結果與動態模擬 ===== */
+.result-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 2px solid var(--border);
+}
+.result-list { margin: 8px 0 0; padding-left: 20px; }
+.result-list li { margin-bottom: 6px; font-weight: 600; }
+.result-list li.ok { color: var(--success); }
+.result-list li.err { color: var(--error); }
+
+.view-switch {
+  display: inline-flex;
+  background: #e2e8f0;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+.view-switch button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+}
+.view-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+.sim-ctrl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  background: #f1f5f9;
+  border-bottom: 1.5px solid var(--border);
+}
+.meter-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.9rem; font-weight: 700; }
+.meter-item { background: #fff; border: 1.5px solid var(--border); border-radius: 8px; padding: 4px 10px; }
+.vc-bar-wrap { width: 140px; height: 14px; background: #cbd5e1; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+.vc-bar-fill { height: 100%; background: linear-gradient(90deg, #1d6fd1, #15803d); width: 0%; transition: width 0.08s linear; }
+
+/* ===== 成績總覽 ===== */
+.score-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(135deg, #0b4fa3, #1d6fd1);
+  color: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.score-circle {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  flex-shrink: 0;
+}
+.score-circle .num { font-size: 2.7rem; font-weight: 900; line-height: 1; }
+.score-circle .den { font-size: 0.95rem; font-weight: 700; color: var(--muted); }
+.breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.breakdown-card { background: #f8fbff; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
+.b-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.b-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+/* ===== Modal ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.show { display: flex; }
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+  max-width: 440px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+  text-align: center;
+}
+.modal-box h3 { margin: 0 0 8px; color: var(--primary); font-size: 1.25rem; }
+.modal-box p { margin: 0 0 18px; color: var(--muted); }
+.modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+@media print {
+  .topbar, .tabs-nav, .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ===== 頂部固定工具列 ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>基本電路測驗(基本電子零件/串並聯)</h1>
+        <p>台中市立后綜高中 國三生活科技 · 互動式電路模擬測驗</p>
+      </div>
+      <div class="student-info">
+        <label>班級 <input type="text" name="cls" id="stuCls" placeholder="如 301"></label>
+        <label>座號 <input type="text" name="seat" id="stuSeat" placeholder="如 12"></label>
+        <label>姓名 <input type="text" name="name" id="stuName" placeholder="選填"></label>
+      </div>
+      <div class="topbar-actions">
+        <div class="progress-pill">
+          <span id="progressText">已完成 0/5 大題</span>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+        </div>
+        <button type="button" class="btn btn-success no-print" id="submitBtn" onclick="onSubmitClick()">交卷批改</button>
+        <button type="button" class="btn btn-outline no-print hidden" id="printBtn" onclick="window.print()">列印成績單</button>
+        <button type="button" class="btn btn-warn no-print hidden" id="resetAllBtn" onclick="confirmResetAll()">重新測驗</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== 自適應 5 欄頁籤導覽列 ===== -->
+    <nav class="tabs-nav no-print" id="tabsNav">
+      <button type="button" class="tab-btn active" data-tab="q1" onclick="switchTab('q1')">1. 基本電子元件（30分）</button>
+      <button type="button" class="tab-btn" data-tab="q2" onclick="switchTab('q2')">2. 基本電路通斷路（15分）</button>
+      <button type="button" class="tab-btn" data-tab="q3" onclick="switchTab('q3')">3. 串聯電路（15分）</button>
+      <button type="button" class="tab-btn" data-tab="q4" onclick="switchTab('q4')">4. 並聯電路（20分）</button>
+      <button type="button" class="tab-btn" data-tab="q5" onclick="switchTab('q5')">5. 電容充放電（20分）</button>
+      <button type="button" class="tab-btn score-tab hidden" data-tab="summary" id="summaryTabBtn" onclick="switchTab('summary')">成績與錯題總覽</button>
+    </nav>
+
+    <!-- ===== 各大題容器 ===== -->
+    <section id="tab-q1"></section>
+    <section id="tab-q2" class="hidden"></section>
+    <section id="tab-q3" class="hidden"></section>
+    <section id="tab-q4" class="hidden"></section>
+    <section id="tab-q5" class="hidden"></section>
+    <section id="tab-summary" class="hidden"></section>
+  </main>
+</div>
+
+<!-- ===== 自訂 Modal 對話框 ===== -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <h3 id="modalTitle">提醒</h3>
+    <p id="modalMessage"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   一、工具函式與 Modal 控制
+   ========================================================================= */
+function showModal(title, message, buttons) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMessage').textContent = message;
+  const act = document.getElementById('modalActions');
+  act.innerHTML = '';
+  buttons.forEach(b => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'btn ' + (b.cls || 'btn-primary');
+    el.textContent = b.text;
+    el.onclick = () => {
+      document.getElementById('modalBackdrop').classList.remove('show');
+      if (b.onClick) b.onClick();
+    };
+    act.appendChild(el);
+  });
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* =========================================================================
+   二、全域狀態
+   ========================================================================= */
+const state = {
+  activeTab: 'q1',
+  submitted: false,
+  mcqAnswers: {},
+  results: null,
+  viewMode: { q2: 'mine', q3: 'mine', q4: 'mine', q5: 'mine' },
+  simState: {
+    q2On: false,
+    q3On: false,
+    q4On: false,
+    q5Switch: 'off', // 'chg' | 'off' | 'dis'
+    q5Vc: 0,
+    q5I: 0
+  },
+  tasks: {}
+};
+
+/* =========================================================================
+   三、電子零件定義與工具箱 SVG
+   ========================================================================= */
+const COMP_TYPES = [
+  { id: 'battery',   name: '電池 (6V)',       sub: '有極性 (+/−)',  polarized: true },
+  { id: 'spst',      name: '單切開關 SPST',   sub: '無極性',        polarized: false },
+  { id: 'spdt',      name: '單刀雙擲 SPDT',   sub: '無極性 · 三端', polarized: false },
+  { id: 'resistor',  name: '電阻 (330Ω)',     sub: '無極性',        polarized: false },
+  { id: 'diode',     name: '整流二極體',       sub: '有極性 (A/K)',  polarized: true },
+  { id: 'led',       name: '發光二極體 LED',   sub: '有極性 (+/−)',  polarized: true },
+  { id: 'capacitor', name: '電解電容器',       sub: '有極性 (+/−)',  polarized: true }
+];
+
+function compInfo(id) {
+  return COMP_TYPES.find(c => c.id === id);
+}
+
+function renderToolIconSVG(type) {
+  const c = '#0b4fa3';
+  if (type === 'battery') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <line x1="2" y1="16" x2="18" y2="16" stroke="${c}" stroke-width="2.5"/>
+      <line x1="18" y1="5" x2="18" y2="27" stroke="#dc2626" stroke-width="2.5"/>
+      <line x1="27" y1="10" x2="27" y2="22" stroke="#1e40af" stroke-width="4.5"/>
+      <line x1="27" y1="16" x2="46" y2="16" stroke="${c}" stroke-width="2.5"/>
+      <text x="10" y="11" font-size="10" fill="#dc2626" font-weight="900">+</text>
+      <text x="31" y="11" font-size="11" fill="#1e40af" font-weight="900">−</text>
+    </svg>`;
+  }
+  if (type === 'spst') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <line x1="2" y1="20" x2="14" y2="20" stroke="${c}" stroke-width="2.5"/>
+      <circle cx="14" cy="20" r="3" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <line x1="14" y1="20" x2="32" y2="9" stroke="${c}" stroke-width="2.5"/>
+      <circle cx="34" cy="20" r="3" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <line x1="34" y1="20" x2="46" y2="20" stroke="${c}" stroke-width="2.5"/>
+    </svg>`;
+  }
+  if (type === 'spdt') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <circle cx="10" cy="8" r="2.8" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <circle cx="38" cy="8" r="2.8" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <circle cx="24" cy="26" r="2.8" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <line x1="24" y1="26" x2="12" y2="10" stroke="${c}" stroke-width="2.5"/>
+      <text x="1" y="21" font-size="7" fill="${c}" font-weight="700">CHG</text>
+      <text x="31" y="21" font-size="7" fill="${c}" font-weight="700">DIS</text>
+    </svg>`;
+  }
+  if (type === 'resistor') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <path d="M2 16 H10 L14 8 L19 24 L24 8 L29 24 L34 8 L38 16 H46" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  if (type === 'diode') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <line x1="2" y1="16" x2="17" y2="16" stroke="${c}" stroke-width="2.5"/>
+      <polygon points="17,7 17,25 31,16" fill="${c}"/>
+      <line x1="31" y1="7" x2="31" y2="25" stroke="${c}" stroke-width="3"/>
+      <line x1="31" y1="16" x2="46" y2="16" stroke="${c}" stroke-width="2.5"/>
+    </svg>`;
+  }
+  if (type === 'led') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <line x1="2" y1="18" x2="17" y2="18" stroke="${c}" stroke-width="2.5"/>
+      <polygon points="17,10 17,26 31,18" fill="#ef4444" stroke="#b91c1c" stroke-width="1.8"/>
+      <line x1="31" y1="10" x2="31" y2="26" stroke="#b91c1c" stroke-width="3"/>
+      <line x1="31" y1="18" x2="46" y2="18" stroke="${c}" stroke-width="2.5"/>
+      <line x1="23" y1="9" x2="29" y2="3" stroke="#d97706" stroke-width="2"/>
+      <line x1="30" y1="11" x2="36" y2="5" stroke="#d97706" stroke-width="2"/>
+    </svg>`;
+  }
+  if (type === 'capacitor') {
+    return `<svg width="46" height="30" viewBox="0 0 48 32" style="flex-shrink:0">
+      <line x1="2" y1="16" x2="20" y2="16" stroke="${c}" stroke-width="2.5"/>
+      <line x1="20" y1="5" x2="20" y2="27" stroke="#dc2626" stroke-width="3"/>
+      <path d="M29 5 Q23 16 29 27" fill="none" stroke="#1e40af" stroke-width="3"/>
+      <line x1="26" y1="16" x2="46" y2="16" stroke="${c}" stroke-width="2.5"/>
+      <text x="11" y="10" font-size="10" fill="#dc2626" font-weight="900">+</text>
+    </svg>`;
+  }
+  return '';
+}
+
+/* =========================================================================
+   四、第 1 大題：10 題選擇題
+   ========================================================================= */
+const MCQ_QUESTIONS = [
+  {
+    q: '觀察下方的「電池」電路符號，關於其極性與符號代表意義，下列何者正確？',
+    svg: `<svg width="260" height="96" viewBox="0 0 260 96">
+      <line x1="25" y1="50" x2="112" y2="50" stroke="#0b4fa3" stroke-width="4"/>
+      <line x1="112" y1="16" x2="112" y2="82" stroke="#1e293b" stroke-width="3"/>
+      <line x1="142" y1="32" x2="142" y2="66" stroke="#1e293b" stroke-width="7"/>
+      <line x1="142" y1="50" x2="235" y2="50" stroke="#0b4fa3" stroke-width="4"/>
+      <text x="64" y="34" font-size="15" fill="#475569" font-weight="700">長細線</text>
+      <text x="150" y="34" font-size="15" fill="#475569" font-weight="700">短粗線</text>
+    </svg>`,
+    opts: [
+      '有極性；長細線為正極(+)、短粗線為負極(−)',
+      '有極性；長細線為負極(−)、短粗線為正極(+)',
+      '無極性；正反接電流方向完全相同',
+      '有極性；兩線一樣長，靠顏色區分正負極'
+    ],
+    ans: 0,
+    explain: '直流電池符號中，「長而細」代表正極(+)、「短而粗」代表負極(−)。記憶口訣：「正長細、負短粗」。'
+  },
+  {
+    q: '觀察下方兩組「電線（導線）」交叉圖，關於導線連接狀態與極性，何者正確？',
+    svg: `<svg width="320" height="106" viewBox="0 0 320 106">
+      <g>
+        <line x1="20" y1="48" x2="130" y2="48" stroke="#0b4fa3" stroke-width="3.5"/>
+        <line x1="75" y1="14" x2="75" y2="82" stroke="#0b4fa3" stroke-width="3.5"/>
+        <circle cx="75" cy="48" r="6" fill="#0f172a"/>
+        <text x="75" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">甲圖（交叉有黑點）</text>
+      </g>
+      <g transform="translate(170,0)">
+        <line x1="20" y1="48" x2="130" y2="48" stroke="#0b4fa3" stroke-width="3.5"/>
+        <line x1="75" y1="14" x2="75" y2="82" stroke="#0b4fa3" stroke-width="3.5"/>
+        <text x="75" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">乙圖（交叉無黑點）</text>
+      </g>
+    </svg>`,
+    opts: [
+      '有極性；甲圖不相連，乙圖相連',
+      '無極性；甲圖（有黑點）代表相連導通，乙圖（無黑點）代表不相連跨越',
+      '無極性；甲圖代表斷路，乙圖代表短路',
+      '有極性；電線顏色會強制限制電流只能單向通過'
+    ],
+    ans: 1,
+    explain: '導線無極性。電路圖中兩線交叉「有黑點」代表有焊接／接通；「無黑點」代表只是跨過彼此、不相連。'
+  },
+  {
+    q: '觀察下方兩種「開關」符號，關於其功能與極性，下列何者正確？',
+    svg: `<svg width="340" height="110" viewBox="0 0 340 110">
+      <g>
+        <line x1="20" y1="54" x2="55" y2="54" stroke="#0b4fa3" stroke-width="3.5"/>
+        <circle cx="55" cy="54" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <line x1="55" y1="54" x2="105" y2="28" stroke="#0b4fa3" stroke-width="3.5"/>
+        <circle cx="110" cy="54" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <line x1="110" y1="54" x2="145" y2="54" stroke="#0b4fa3" stroke-width="3.5"/>
+        <text x="82" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">SPST 單切開關</text>
+      </g>
+      <g transform="translate(175,0)">
+        <circle cx="55" cy="30" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <circle cx="115" cy="30" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <circle cx="85" cy="68" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <line x1="85" y1="68" x2="58" y2="33" stroke="#d97706" stroke-width="3.5"/>
+        <text x="26" y="34" font-size="11" fill="#475569" font-weight="700">CHG</text>
+        <text x="125" y="34" font-size="11" fill="#475569" font-weight="700">DIS</text>
+        <text x="85" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">SPDT 單刀雙擲開關</text>
+      </g>
+    </svg>`,
+    opts: [
+      '皆有極性；電流只能從左端流入右端',
+      '無極性；SPST 只能用於並聯電路，SPDT 只能用於串聯電路',
+      '無極性；SPST 控制單一迴路通斷，SPDT 可在兩條不同迴路（如充電／放電）間切換',
+      'SPST 無極性，SPDT 因為有三支接腳所以有正負極性'
+    ],
+    ans: 2,
+    explain: '機械式開關皆「無極性」。SPST 負責開與關；SPDT 具公共端 COM，可切換至左側充電(CHG)或右側放電(DIS)。'
+  },
+  {
+    q: '下方是常見的碳膜「電阻」（橘橘棕金 330Ω ±5%）外觀與符號，關於其功能與極性何者正確？',
+    svg: `<svg width="340" height="100" viewBox="0 0 340 100">
+      <line x1="15" y1="42" x2="60" y2="42" stroke="#94a3b8" stroke-width="5"/>
+      <rect x="60" y="22" width="95" height="40" rx="14" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+      <rect x="75" y="22" width="9" height="40" fill="#f97316"/>
+      <rect x="93" y="22" width="9" height="40" fill="#f97316"/>
+      <rect x="111" y="22" width="9" height="40" fill="#78350f"/>
+      <rect x="135" y="22" width="9" height="40" fill="#eab308"/>
+      <line x1="155" y1="42" x2="190" y2="42" stroke="#94a3b8" stroke-width="5"/>
+      <text x="107" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">寫實外觀（330Ω）</text>
+      <path d="M210 42 H228 L236 25 L246 59 L256 25 L266 59 L276 25 L284 42 H320" fill="none" stroke="#0b4fa3" stroke-width="3.5" stroke-linejoin="round"/>
+      <text x="265" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">電路符號</text>
+    </svg>`,
+    opts: [
+      '有極性；金色環那一端必須接電池正極(+)',
+      '無極性，正反接皆可；主要功能為限制電流大小以保護 LED 等元件',
+      '無極性；主要功能為儲存電能，斷電後繼續讓 LED 發光',
+      '有極性；橘色環那一端代表負極(−)'
+    ],
+    ans: 1,
+    explain: '色環電阻無正負極性，正反接阻值完全相同。金色環是誤差環(±5%)而非負極！在 LED 電路中串接電阻可「限流」保護 LED。'
+  },
+  {
+    q: '觀察下方 1N4007「整流二極體」外殼，一端有明顯的銀色／白色色帶，該端代表什麼？',
+    svg: `<svg width="280" height="96" viewBox="0 0 280 96">
+      <line x1="20" y1="48" x2="80" y2="48" stroke="#94a3b8" stroke-width="5"/>
+      <rect x="80" y="28" width="120" height="40" rx="6" fill="#1e293b"/>
+      <rect x="168" y="28" width="14" height="40" fill="#e2e8f0"/>
+      <line x1="200" y1="48" x2="260" y2="48" stroke="#94a3b8" stroke-width="5"/>
+      <text x="175" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#0b4fa3">銀色／白色色帶端</text>
+      <text x="140" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">1N4007 整流二極體</text>
+    </svg>`,
+    opts: [
+      '無極性；色帶只是用來裝飾與散熱',
+      '有極性；銀色色帶端為正極／陽極(+)',
+      '有極性；銀色色帶端為負極／陰極(−)，對應電路符號的垂直橫線端',
+      '有極性；銀色色帶端代表只能通過交流電'
+    ],
+    ans: 2,
+    explain: '整流二極體具有單向導電性（有極性），外殼「銀色／白色色帶端」為負極／陰極(K, −)，對應符號的「垂直橫線端」。'
+  },
+  {
+    q: '觀察「整流二極體」電路符號（A 為三角形底邊、K 為垂直橫線端），何種接法會「順向導通」？',
+    svg: `<svg width="260" height="96" viewBox="0 0 260 96">
+      <line x1="35" y1="50" x2="100" y2="50" stroke="#0b4fa3" stroke-width="4"/>
+      <polygon points="100,24 100,76 156,50" fill="#0b4fa3"/>
+      <line x1="156" y1="22" x2="156" y2="78" stroke="#0b4fa3" stroke-width="6"/>
+      <line x1="156" y1="50" x2="225" y2="50" stroke="#0b4fa3" stroke-width="4"/>
+      <text x="72" y="26" font-size="14" font-weight="900" fill="#dc2626">A (陽極)</text>
+      <text x="164" y="26" font-size="14" font-weight="900" fill="#1e40af">K (陰極)</text>
+    </svg>`,
+    opts: [
+      'A（正極／三角形端）接高電位(+)、K（負極／橫線端）接低電位(−)時導通',
+      'K（橫線端）接正極(+)、A（三角形端）接負極(−)時導通',
+      '不論怎麼接，電流都會雙向平均通過',
+      '只有交流電才能導通，直流電一律會被阻擋'
+    ],
+    ans: 0,
+    explain: '將三角形視為箭頭：當傳統電流由 A（正極 +）順著箭頭方向流向 K（負極 −）時為「順向偏壓」，二極體導通。'
+  },
+  {
+    q: '觀察下方 5mm 紅色「發光二極體（LED）」剖面外觀，關於正負極辨識何者正確？',
+    svg: `<svg width="280" height="138" viewBox="0 0 280 138">
+      <path d="M98 74 V42 A42 42 0 0 1 182 42 V74 Z" fill="rgba(239,68,68,0.22)" stroke="#dc2626" stroke-width="3"/>
+      <rect x="92" y="70" width="90" height="8" rx="2" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+      <path d="M122 78 V48 L132 43 V53 L127 56 V78 Z" fill="#94a3b8"/>
+      <path d="M158 78 V44 L140 44 L145 54 L152 54 V78 Z" fill="#64748b"/>
+      <line x1="124" y1="78" x2="124" y2="126" stroke="#475569" stroke-width="4.5"/>
+      <line x1="156" y1="78" x2="156" y2="108" stroke="#475569" stroke-width="4.5"/>
+      <text x="108" y="124" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">長腳 / 小片</text>
+      <text x="172" y="106" text-anchor="start" font-size="12" font-weight="700" fill="#1e40af">短腳 / 大碗 / 切平邊</text>
+    </svg>`,
+    opts: [
+      '短腳、內部大碗狀反射杯為正極(+)',
+      '長腳、內部較小晶片托架為正極(+)；短腳、內部大碗狀反射杯、外緣切平邊側為負極(−)',
+      'LED 跟普通燈泡一樣無極性，反接只是比較暗',
+      '剪短接腳後就完全無法分辨正負極了'
+    ],
+    ans: 1,
+    explain: 'LED 三招辨識正負極：① 長正短負；② 內部金屬片「小正大負」（大碗反射杯是負極）；③ 塑膠外緣「切平邊側是負極」。'
+  },
+  {
+    q: '以下四個標準電路符號中，哪一個是「發光二極體（LED）」？',
+    svg: `<svg width="260" height="36" viewBox="0 0 260 36">
+      <text x="130" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">請由下方 A～D 四個符號中選出 LED</text>
+    </svg>`,
+    optSvgs: [
+      `<svg width="68" height="34" viewBox="0 0 70 36" style="flex-shrink:0"><path d="M4 18 H14 L19 8 L25 28 L31 8 L37 28 L43 8 L48 18 H66" fill="none" stroke="#0b4fa3" stroke-width="2.5"/></svg>`,
+      `<svg width="68" height="34" viewBox="0 0 70 36" style="flex-shrink:0"><line x1="6" y1="18" x2="26" y2="18" stroke="#0b4fa3" stroke-width="2.5"/><polygon points="26,8 26,28 42,18" fill="#0b4fa3"/><line x1="42" y1="8" x2="42" y2="28" stroke="#0b4fa3" stroke-width="3"/><line x1="42" y1="18" x2="64" y2="18" stroke="#0b4fa3" stroke-width="2.5"/></svg>`,
+      `<svg width="68" height="34" viewBox="0 0 70 36" style="flex-shrink:0"><line x1="6" y1="20" x2="26" y2="20" stroke="#0b4fa3" stroke-width="2.5"/><polygon points="26,10 26,30 42,20" fill="#ef4444"/><line x1="42" y1="10" x2="42" y2="30" stroke="#b91c1c" stroke-width="3"/><line x1="42" y1="20" x2="64" y2="20" stroke="#0b4fa3" stroke-width="2.5"/><line x1="34" y1="9" x2="42" y2="2" stroke="#d97706" stroke-width="2"/><line x1="43" y1="11" x2="51" y2="4" stroke="#d97706" stroke-width="2"/></svg>`,
+      `<svg width="68" height="34" viewBox="0 0 70 36" style="flex-shrink:0"><line x1="6" y1="18" x2="29" y2="18" stroke="#0b4fa3" stroke-width="2.5"/><line x1="29" y1="6" x2="29" y2="30" stroke="#0b4fa3" stroke-width="3"/><path d="M40 6 Q33 18 40 30" fill="none" stroke="#0b4fa3" stroke-width="3"/><line x1="37" y1="18" x2="64" y2="18" stroke="#0b4fa3" stroke-width="2.5"/></svg>`
+    ],
+    opts: [
+      'A（鋸齒形符號）',
+      'B（單純三角形指向橫線）',
+      'C（三角形指向橫線，上方有向外雙箭頭）',
+      'D（一直一弧兩條線）'
+    ],
+    ans: 2,
+    explain: 'LED 的標準符號是在二極體（三角形＋橫線）上方加上「兩支向外的箭頭」，表示向外發光。'
+  },
+  {
+    q: '觀察下方藍色「電解電容器」外觀圖，關於極性辨識與反接風險何者正確？',
+    svg: `<svg width="280" height="136" viewBox="0 0 280 136">
+      <rect x="102" y="14" width="76" height="70" rx="8" fill="#1d6fd1" stroke="#0b4fa3" stroke-width="2.5"/>
+      <rect x="152" y="15" width="18" height="68" fill="#ffffff"/>
+      <text x="161" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
+      <text x="161" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
+      <text x="161" y="75" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
+      <text x="126" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4700μF</text>
+      <line x1="124" y1="84" x2="124" y2="126" stroke="#475569" stroke-width="4.5"/>
+      <line x1="158" y1="84" x2="158" y2="108" stroke="#475569" stroke-width="4.5"/>
+      <text x="108" y="124" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">長腳 (+)</text>
+      <text x="174" y="108" text-anchor="start" font-size="12" font-weight="700" fill="#1e40af">短腳 / 白色條紋 (−)</text>
+    </svg>`,
+    opts: [
+      '無極性；白色條紋只是用來印容量數值',
+      '有極性；白色條紋側與短腳為正極(+)',
+      '有極性；外殼白色負極條紋側與短腳為負極(−)、長腳為正極(+)，反接可能損壞、漏液甚至爆裂',
+      '有極性；接反只會讓充電變慢，不會有危險'
+    ],
+    ans: 2,
+    explain: '電解電容器具有極性！外殼白色負極條紋側與短腳為負極(−)、長腳為正極(+)，反接可能漏液、膨脹甚至爆裂。'
+  },
+  {
+    q: '比較下方兩種電容器符號，並請問下列哪一組零件「全部都有極性」？',
+    svg: `<svg width="340" height="100" viewBox="0 0 340 100">
+      <g>
+        <line x1="20" y1="42" x2="65" y2="42" stroke="#0b4fa3" stroke-width="3.5"/>
+        <line x1="65" y1="18" x2="65" y2="66" stroke="#dc2626" stroke-width="4"/>
+        <path d="M84 18 Q72 42 84 66" fill="none" stroke="#1e40af" stroke-width="4"/>
+        <line x1="78" y1="42" x2="125" y2="42" stroke="#0b4fa3" stroke-width="3.5"/>
+        <text x="50" y="28" font-size="16" font-weight="900" fill="#dc2626">+</text>
+        <text x="72" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">電解電容（有極性）</text>
+      </g>
+      <g transform="translate(175,0)">
+        <line x1="20" y1="42" x2="66" y2="42" stroke="#0b4fa3" stroke-width="3.5"/>
+        <line x1="66" y1="18" x2="66" y2="66" stroke="#0b4fa3" stroke-width="4"/>
+        <line x1="78" y1="18" x2="78" y2="66" stroke="#0b4fa3" stroke-width="4"/>
+        <line x1="78" y1="42" x2="125" y2="42" stroke="#0b4fa3" stroke-width="3.5"/>
+        <text x="72" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">陶瓷電容（無極性）</text>
+      </g>
+    </svg>`,
+    opts: [
+      '電池、電阻、開關、電線',
+      '電池、整流二極體、發光二極體(LED)、電解電容器',
+      '電阻、陶瓷電容、LED、開關',
+      '整流二極體、電線、電阻、電解電容器'
+    ],
+    ans: 1,
+    explain: '有極性（4種）：電池、整流二極體、發光二極體(LED)、電解電容器。無極性（4種）：電線、開關、電阻、陶瓷電容器。'
+  }
+];
+
+/* =========================================================================
+   五、第 2～5 大題：電路畫布拓撲（viewBox="0 0 960 500"，標籤全在框外）
+   ========================================================================= */
+function initTasks() {
+  state.tasks = {
+    q2: {
+      id: 'q2',
+      title: '2. 基本電路通斷路（15 分）',
+      totalPts: 15,
+      desc: '請利用 <strong>電池 × 1、單切開關(SPST) × 1、電阻 × 1、LED × 1</strong>，繪製一個完整的基本通斷路限流電路，連接所有導線，並正確標示有極性零件的 <strong>+ / −</strong> 極性。',
+      mode: 'place', selectedTool: 'battery', pendingNode: null,
+      nodes: {
+        TL: { x: 240, y: 110 }, TR: { x: 720, y: 110 },
+        BR: { x: 720, y: 390 }, BL: { x: 240, y: 390 }
+      },
+      slots: [
+        { id: 'bat', label: '槽位 A（左側電源）', x: 240, y: 250, orient: 'v', w: 72,  h: 116, lblPos: 'left',   req: 'battery',  comp: null, flipped: false, pol: [0, 0] },
+        { id: 'sw',  label: '槽位 B（上方控制）', x: 480, y: 110, orient: 'h', w: 136, h: 72,  lblPos: 'top',    req: 'spst',     comp: null, flipped: false, pol: [0, 0] },
+        { id: 'res', label: '槽位 C（右側限流）', x: 720, y: 250, orient: 'v', w: 72,  h: 116, lblPos: 'right',  req: 'resistor', comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led', label: '槽位 D（下方發光）', x: 480, y: 390, orient: 'h', w: 136, h: 72,  lblPos: 'bottom', req: 'led',      comp: null, flipped: false, pol: [0, 0] }
+      ],
+      wires: []
+    },
+    q3: {
+      id: 'q3',
+      title: '3. 串聯電路（15 分）',
+      totalPts: 15,
+      desc: '請利用 <strong>電池 × 1、單切開關(SPST) × 1、電阻 × 1、LED × 2</strong>，繪製一個完整的<strong>串聯</strong>電路圖（所有負載在同一條單一迴路中），並標示電池與兩顆 LED 的 <strong>+ / −</strong> 極性。',
+      mode: 'place', selectedTool: 'battery', pendingNode: null,
+      nodes: {
+        TL: { x: 220, y: 110 }, MT: { x: 480, y: 110 }, TR: { x: 740, y: 110 },
+        BR: { x: 740, y: 390 }, BL: { x: 220, y: 390 }
+      },
+      slots: [
+        { id: 'bat',  label: '槽位 A（電源）',     x: 220, y: 250, orient: 'v', w: 72,  h: 116, lblPos: 'left',   req: 'battery',  comp: null, flipped: false, pol: [0, 0] },
+        { id: 'sw',   label: '槽位 B（控制開關）', x: 350, y: 110, orient: 'h', w: 126, h: 68,  lblPos: 'top',    req: 'spst',     comp: null, flipped: false, pol: [0, 0] },
+        { id: 'res',  label: '槽位 C（限流電阻）', x: 610, y: 110, orient: 'h', w: 126, h: 68,  lblPos: 'top',    req: 'resistor', comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led1', label: '槽位 D（LED 1）',    x: 740, y: 250, orient: 'v', w: 72,  h: 116, lblPos: 'right',  req: 'led',      comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led2', label: '槽位 E（LED 2）',    x: 480, y: 390, orient: 'h', w: 136, h: 72,  lblPos: 'bottom', req: 'led',      comp: null, flipped: false, pol: [0, 0] }
+      ],
+      wires: []
+    },
+    q4: {
+      id: 'q4',
+      title: '4. 並聯電路（20 分）',
+      totalPts: 20,
+      desc: '請利用 <strong>電池 × 1、單切開關(SPST) × 1、電阻 × 1、LED × 2</strong>，繪製一個完整的<strong>並聯</strong>電路圖（開關與共用限流電阻位於<strong>單路</strong>，電流於 <strong>J+</strong> 分流進入兩條平行的 LED 支路，尾端於 <strong>J−</strong> 匯流回到電池負極），並標示電池與兩顆 LED 的 <strong>+ / −</strong> 極性。',
+      mode: 'place', selectedTool: 'battery', pendingNode: null,
+      nodes: {
+        TL: { x: 170, y: 120 }, M1: { x: 365, y: 120 }, J1: { x: 540, y: 120, lbl: 'J+', lblDy: -22 },
+        J1b: { x: 540, y: 210 }, J1c: { x: 540, y: 330 },
+        J2: { x: 820, y: 420, lbl: 'J−', lblDy: 26 },
+        J2b: { x: 820, y: 210 }, J2c: { x: 820, y: 330 },
+        BL: { x: 170, y: 420 }
+      },
+      slots: [
+        { id: 'bat',  label: '電池',       x: 170, y: 270, orient: 'v', w: 72,  h: 116, lblPos: 'left',   req: 'battery',  comp: null, flipped: false, pol: [0, 0] },
+        { id: 'sw',   label: '單路開關',   x: 290, y: 120, orient: 'h', w: 116, h: 64,  lblPos: 'top',    req: 'spst',     comp: null, flipped: false, pol: [0, 0] },
+        { id: 'res',  label: '共用電阻',   x: 440, y: 120, orient: 'h', w: 116, h: 64,  lblPos: 'top',    req: 'resistor', comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led1', label: 'LED 支路 1', x: 680, y: 210, orient: 'h', w: 126, h: 64,  lblPos: 'top',    req: 'led',      comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led2', label: 'LED 支路 2', x: 680, y: 330, orient: 'h', w: 126, h: 64,  lblPos: 'bottom', req: 'led',      comp: null, flipped: false, pol: [0, 0] }
+      ],
+      wires: []
+    },
+    q5: {
+      id: 'q5',
+      title: '5. 電容器充放電電路（20 分）',
+      totalPts: 20,
+      desc: '請利用 <strong>電池 × 1、單刀雙擲開關(SPDT) × 1、電解電容器 × 1、電阻 × 1、LED × 1</strong>，繪製一個完整的<strong>電容充放電電路</strong>：開關切到 <strong>CHG 充電側</strong> 時由電池替電容器充電（LED 不亮）；切到 <strong>DIS 放電側</strong> 時由電容器經電阻點亮 LED 直到放電完畢。並正確標示電池、電解電容器與 LED 的 <strong>+ / −</strong> 極性。',
+      mode: 'place', selectedTool: 'battery', pendingNode: null,
+      nodes: {
+        TL: { x: 185, y: 125 }, BL: { x: 185, y: 405, lbl: 'GND', lblDy: 24 },
+        BM: { x: 460, y: 405, lbl: 'GND', lblDy: 24 }, BR: { x: 755, y: 405, lbl: 'GND', lblDy: 24 },
+        TR: { x: 755, y: 125 }
+      },
+      slots: [
+        { id: 'bat', label: '槽位 A（電池電源）',     x: 185, y: 260, orient: 'v',    w: 72,  h: 116, lblPos: 'left',  req: 'battery',   comp: null, flipped: false, pol: [0, 0] },
+        { id: 'sw',  label: '槽位 B（單刀雙擲開關）', x: 460, y: 125, orient: 'spdt', w: 132, h: 72,  lblPos: 'top',   req: 'spdt',      comp: null, flipped: false, pol: [0, 0] },
+        { id: 'cap', label: '槽位 C（電解電容器）',   x: 460, y: 275, orient: 'v',    w: 72,  h: 116, lblPos: 'left',  req: 'capacitor', comp: null, flipped: false, pol: [0, 0] },
+        { id: 'res', label: '槽位 D（限流電阻）',     x: 620, y: 125, orient: 'h',    w: 116, h: 64,  lblPos: 'top',   req: 'resistor',  comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led', label: '槽位 E（LED 發光）',     x: 755, y: 275, orient: 'v',    w: 72,  h: 116, lblPos: 'right', req: 'led',       comp: null, flipped: false, pol: [0, 0] }
+      ],
+      wires: []
+    }
+  };
+}
+
+function getTaskTerminals(task) {
+  const map = {};
+  Object.entries(task.nodes || {}).forEach(([k, v]) => {
+    map[k] = { id: k, x: v.x, y: v.y, lbl: v.lbl || '', lblDy: v.lblDy || 24 };
+  });
+  task.slots.forEach(s => {
+    if (s.orient === 'v') {
+      map[s.id + '_1'] = { id: s.id + '_1', x: s.x, y: s.y - s.h / 2 };
+      map[s.id + '_2'] = { id: s.id + '_2', x: s.x, y: s.y + s.h / 2 };
+    } else if (s.orient === 'h') {
+      map[s.id + '_1'] = { id: s.id + '_1', x: s.x - s.w / 2, y: s.y };
+      map[s.id + '_2'] = { id: s.id + '_2', x: s.x + s.w / 2, y: s.y };
+    } else if (s.orient === 'spdt') {
+      map[s.id + '_chg'] = { id: s.id + '_chg', x: s.x - s.w / 2, y: s.y, lbl: 'CHG', lblDy: -18 };
+      map[s.id + '_dis'] = { id: s.id + '_dis', x: s.x + s.w / 2, y: s.y, lbl: 'DIS', lblDy: -18 };
+      map[s.id + '_com'] = { id: s.id + '_com', x: s.x, y: s.y + s.h / 2, lbl: 'COM', lblDy: 22 };
+    }
+  });
+  return map;
+}
+
+/* =========================================================================
+   六、Union-Find 拓撲批改引擎
+   ========================================================================= */
+class UnionFind {
+  constructor() { this.p = {}; }
+  find(x) {
+    if (!(x in this.p)) this.p[x] = x;
+    if (this.p[x] !== x) this.p[x] = this.find(this.p[x]);
+    return this.p[x];
+  }
+  union(a, b) {
+    const ra = this.find(a), rb = this.find(b);
+    if (ra !== rb) this.p[ra] = rb;
+  }
+  same(a, b) { return this.find(a) === this.find(b); }
+}
+
+function buildUF(wires) {
+  const uf = new UnionFind();
+  wires.forEach(w => uf.union(w.a, w.b));
+  return uf;
+}
+
+function getSlotPolEnds(slot) {
+  return !slot.flipped ? { posEnd: 1, negEnd: 2 } : { posEnd: 2, negEnd: 1 };
+}
+
+function isPolLabelCorrect(slot) {
+  const info = compInfo(slot.comp);
+  if (!info || !info.polarized) return true;
+  const { posEnd, negEnd } = getSlotPolEnds(slot);
+  return slot.pol[posEnd - 1] === 1 && slot.pol[negEnd - 1] === -1;
+}
+
+function gradeQ2() {
+  const t = state.tasks.q2;
+  const notes = [];
+  let compScore = 0, wireScore = 0, polScore = 0;
+
+  t.slots.forEach(s => {
+    if (s.comp === s.req) compScore += 1;
+    else notes.push({ ok: false, msg: `「${s.label}」${s.comp ? '元件放錯，應為' : '尚未放置'}「${compInfo(s.req).name}」。` });
+  });
+  if (compScore === 4) notes.push({ ok: true, msg: '4 個元件符號辨識與放置完全正確（4/4 分）。' });
+
+  const uf = buildUF(t.wires);
+  const shortBat = uf.same('bat_1', 'bat_2');
+  const loopOK = !shortBat &&
+    uf.same('bat_1', 'sw_1') &&
+    uf.same('sw_2', 'res_1') &&
+    uf.same('res_2', 'led_2') &&
+    uf.same('led_1', 'bat_2');
+
+  if (shortBat) {
+    notes.push({ ok: false, msg: '發生電池短路！正負極直接相連會發熱損壞。' });
+  } else if (loopOK) {
+    wireScore = 6;
+    notes.push({ ok: true, msg: '單一通斷路迴路接線正確（6/6 分）。' });
+  } else {
+    wireScore = Math.min(3, Math.floor(t.wires.length / 2));
+    notes.push({ ok: false, msg: '迴路尚未完整連通：請確認 電池(+)→開關→電阻→LED→電池(−) 形成封閉單一迴路。' });
+  }
+
+  const bat = t.slots.find(s => s.id === 'bat');
+  const led = t.slots.find(s => s.id === 'led');
+  if (bat.comp === 'battery' && isPolLabelCorrect(bat)) polScore += 2;
+  else notes.push({ ok: false, msg: '電池正負極標示錯誤或未標示（長細線為 +、短粗線為 −）。' });
+
+  // 下方 LED 正極應在右端 (flipped = true) 接電阻，負極在左端回電池負極
+  const ledDirOK = led.comp === 'led' && (bat.flipped ? !led.flipped : led.flipped);
+  if (led.comp === 'led' && isPolLabelCorrect(led) && (loopOK ? ledDirOK : true)) {
+    polScore += 3;
+    notes.push({ ok: true, msg: 'LED 順向偏壓且正負極標示正確（3/3 分）。' });
+  } else {
+    notes.push({ ok: false, msg: 'LED 方向或極性標示錯誤：下方 LED 正極(+)須在右側接電阻、負極(−)在左側回電池負極。' });
+  }
+  return { score: compScore + wireScore + polScore, max: 15, notes };
+}
+
+function gradeQ3() {
+  const t = state.tasks.q3;
+  const notes = [];
+  let compScore = 0, wireScore = 0, polScore = 0;
+
+  let cOk = 0;
+  t.slots.forEach(s => {
+    if (s.comp === s.req) cOk++;
+    else notes.push({ ok: false, msg: `「${s.label}」元件錯誤或未放置（應為 ${compInfo(s.req).name}）。` });
+  });
+  compScore = Math.round((cOk / 5) * 3);
+  if (cOk === 5) notes.push({ ok: true, msg: '5 個元件符號放置完全正確（3/3 分）。' });
+
+  const uf = buildUF(t.wires);
+  const shortBat = uf.same('bat_1', 'bat_2');
+  const seriesOK = !shortBat &&
+    uf.same('bat_1', 'sw_1') &&
+    uf.same('sw_2', 'res_1') &&
+    uf.same('res_2', 'led1_1') &&
+    uf.same('led1_2', 'led2_2') &&
+    uf.same('led2_1', 'bat_2');
+
+  if (shortBat) notes.push({ ok: false, msg: '發生電池短路！' });
+  else if (seriesOK) {
+    wireScore = 7;
+    notes.push({ ok: true, msg: '單一串聯迴路接線正確（7/7 分）。' });
+  } else {
+    wireScore = Math.min(3, Math.floor(t.wires.length / 2));
+    notes.push({ ok: false, msg: '串聯迴路未完整：請確認 電池→開關→電阻→LED 1→LED 2→電池 形成單一迴路。' });
+  }
+
+  const bat = t.slots.find(s => s.id === 'bat');
+  const l1 = t.slots.find(s => s.id === 'led1');
+  const l2 = t.slots.find(s => s.id === 'led2');
+  let pOK = 0;
+  if (bat.comp === 'battery' && isPolLabelCorrect(bat)) pOK++;
+  else notes.push({ ok: false, msg: '電池正負極標示錯誤或未標示。' });
+
+  const batPosTop = !bat.flipped;
+  if (l1.comp === 'led' && isPolLabelCorrect(l1) && (seriesOK ? (!l1.flipped === batPosTop) : true)) pOK++;
+  else notes.push({ ok: false, msg: 'LED 1 方向或極性標示錯誤（右側 LED 順向應為上 +、下 −）。' });
+
+  if (l2.comp === 'led' && isPolLabelCorrect(l2) && (seriesOK ? (l2.flipped === batPosTop) : true)) pOK++;
+  else notes.push({ ok: false, msg: 'LED 2 方向或極性標示錯誤（下方 LED 順向應為右 +、左 −）。' });
+
+  polScore = pOK === 3 ? 5 : (pOK === 2 ? 3 : (pOK === 1 ? 1 : 0));
+  if (polScore === 5) notes.push({ ok: true, msg: '電池與兩顆串聯 LED 的方向及極性標示完全正確（5/5 分）。' });
+  return { score: compScore + wireScore + polScore, max: 15, notes };
+}
+
+function gradeQ4() {
+  const t = state.tasks.q4;
+  const notes = [];
+  let compScore = 0, wireScore = 0, polScore = 0;
+
+  let cOk = 0;
+  t.slots.forEach(s => {
+    if (s.comp === s.req) cOk++;
+    else notes.push({ ok: false, msg: `「${s.label}」元件錯誤或未放置（應為 ${compInfo(s.req).name}）。` });
+  });
+  compScore = Math.round((cOk / 5) * 4);
+  if (cOk === 5) notes.push({ ok: true, msg: '5 個元件符號放置完全正確（4/4 分）。' });
+
+  const uf = buildUF(t.wires);
+  const shortBat = uf.same('bat_1', 'bat_2');
+  const mainOK = uf.same('bat_1', 'sw_1') && uf.same('sw_2', 'res_1') && uf.same('res_2', 'J1');
+  const b1OK = uf.same('J1', 'led1_1') && uf.same('led1_2', 'J2') && uf.same('J2', 'bat_2');
+  const b2OK = uf.same('J1', 'led2_1') && uf.same('led2_2', 'J2') && uf.same('J2', 'bat_2');
+
+  if (shortBat) {
+    notes.push({ ok: false, msg: '電池發生短路！' });
+  } else if (mainOK && b1OK && b2OK) {
+    wireScore = 10;
+    notes.push({ ok: true, msg: '單路與兩條並聯支路接線完全正確（10/10 分）。' });
+  } else {
+    if (mainOK) wireScore += 4;
+    if (b1OK) wireScore += 3;
+    if (b2OK) wireScore += 3;
+    if (!mainOK) notes.push({ ok: false, msg: '單路未接通：電池(+) 須經單路開關、共用電阻，再連至分流點 J+。' });
+    if (!b1OK || !b2OK) notes.push({ ok: false, msg: '並聯支路未完整：兩顆 LED 左端須同接 J+、右端須同接 J− 並匯流回電池(−)。' });
+  }
+
+  const bat = t.slots.find(s => s.id === 'bat');
+  const l1 = t.slots.find(s => s.id === 'led1');
+  const l2 = t.slots.find(s => s.id === 'led2');
+  let pOK = 0;
+  if (bat.comp === 'battery' && isPolLabelCorrect(bat)) pOK++;
+  else notes.push({ ok: false, msg: '電池正負極標示錯誤或未標示。' });
+
+  const batPosTop = !bat.flipped;
+  if (l1.comp === 'led' && isPolLabelCorrect(l1) && (!l1.flipped === batPosTop)) pOK++;
+  else notes.push({ ok: false, msg: 'LED 支路 1 方向或極性標示錯誤（左端接 J+ 為 +、右端接 J− 為 −）。' });
+  if (l2.comp === 'led' && isPolLabelCorrect(l2) && (!l2.flipped === batPosTop)) pOK++;
+  else notes.push({ ok: false, msg: 'LED 支路 2 方向或極性標示錯誤（左端接 J+ 為 +、右端接 J− 為 −）。' });
+
+  polScore = pOK * 2;
+  if (polScore === 6) notes.push({ ok: true, msg: '電池與兩顆並聯 LED 的順向方向及極性標示完全正確（6/6 分）。' });
+
+  notes.push({ ok: true, msg: '實務小叮嚀：本題依指定零件使用共用限流電阻；實務製作建議每顆並聯 LED 各自串接獨立電阻，避免亮度不均。' });
+  return { score: compScore + wireScore + polScore, max: 20, notes };
+}
+
+function gradeQ5() {
+  const t = state.tasks.q5;
+  const notes = [];
+  let compScore = 0, chgScore = 0, disScore = 0, polScore = 0;
+
+  let cOk = 0;
+  t.slots.forEach(s => {
+    if (s.comp === s.req) cOk++;
+    else notes.push({ ok: false, msg: `「${s.label}」元件錯誤或未放置（應為 ${compInfo(s.req).name}）。` });
+  });
+  compScore = Math.round((cOk / 5) * 4);
+  if (cOk === 5) notes.push({ ok: true, msg: '5 個元件符號放置完全正確（4/4 分）。' });
+
+  const uf = buildUF(t.wires);
+  const gndOK = uf.same('bat_2', 'cap_2') && uf.same('cap_2', 'led_2');
+  const chgOK = uf.same('bat_1', 'sw_chg') && uf.same('sw_com', 'cap_1') && gndOK && !uf.same('bat_1', 'sw_dis');
+  const disOK = uf.same('sw_com', 'cap_1') && uf.same('sw_dis', 'res_1') && uf.same('res_2', 'led_1') && gndOK && !uf.same('bat_1', 'sw_dis');
+
+  if (chgOK) { chgScore = 5; notes.push({ ok: true, msg: '充電迴路（電池+ → CHG → COM → 電容+ → 共地）正確（5/5 分）。' }); }
+  else notes.push({ ok: false, msg: '充電迴路不完整：請確認 電池(+) 接 CHG、COM 接電容(+)，且電池(−) 與電容(−) 共地相連。' });
+
+  if (disOK) { disScore = 5; notes.push({ ok: true, msg: '放電迴路（電容+ → COM → DIS → 電阻 → LED+ → 共地）正確（5/5 分）。' }); }
+  else notes.push({ ok: false, msg: '放電迴路不完整：請確認 DIS 接電阻、電阻接 LED(+)，且 LED(−) 接回電容(−) 共地。' });
+
+  const bat = t.slots.find(s => s.id === 'bat');
+  const cap = t.slots.find(s => s.id === 'cap');
+  const led = t.slots.find(s => s.id === 'led');
+  let pOK = 0;
+  if (bat.comp === 'battery' && isPolLabelCorrect(bat)) pOK++;
+  else notes.push({ ok: false, msg: '電池正負極標示錯誤或未標示。' });
+  if (cap.comp === 'capacitor' && isPolLabelCorrect(cap) && !cap.flipped) pOK++;
+  else notes.push({ ok: false, msg: '電解電容器方向或極性標示錯誤（上方須為 + 接 COM、下方為 − 接共地）。' });
+  if (led.comp === 'led' && isPolLabelCorrect(led) && !led.flipped) pOK++;
+  else notes.push({ ok: false, msg: 'LED 方向或極性標示錯誤（上方須為 + 接電阻、下方為 − 接共地）。' });
+
+  polScore = pOK * 2;
+  if (polScore === 6) notes.push({ ok: true, msg: '電池、電解電容器與 LED 的方向與極性標示皆正確（6/6 分）。' });
+
+  return { score: compScore + chgScore + disScore + polScore, max: 20, notes };
+}
+
+/* =========================================================================
+   七、渲染第 1 大題
+   ========================================================================= */
+function renderQ1() {
+  const sec = document.getElementById('tab-q1');
+  const letters = ['A', 'B', 'C', 'D'];
+  let html = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. 基本電子元件（選擇題，10 題 × 3 分 = 30 分）</h2>
+        <span class="badge badge-blue">涵蓋 7 種常用零件外觀、符號、極性辨識</span>
+      </div>
+      <div class="mcq-grid">
+  `;
+  MCQ_QUESTIONS.forEach((item, idx) => {
+    const picked = state.mcqAnswers[idx];
+    const isGraded = state.submitted;
+    const isRight = isGraded && picked === item.ans;
+    const cardCls = isGraded ? (isRight ? 'correct' : 'wrong') : '';
+    html += `
+      <div class="mcq-card ${cardCls}">
+        <div class="mcq-q-title">
+          <span>第 ${idx + 1} 題：${item.q}</span>
+          ${isGraded ? (isRight ? '<span class="badge badge-green">✓ 3分</span>' : '<span class="badge badge-red">✗ 0分</span>') : ''}
+        </div>
+        <div class="mcq-figure">${item.svg}</div>
+        <div class="mcq-options">
+    `;
+    item.opts.forEach((optText, oIdx) => {
+      let optCls = '';
+      if (isGraded) {
+        if (oIdx === item.ans) optCls = 'opt-correct';
+        else if (picked === oIdx && oIdx !== item.ans) optCls = 'opt-wrong';
+      } else if (picked === oIdx) {
+        optCls = 'selected';
+      }
+      const extraSvg = item.optSvgs ? item.optSvgs[oIdx] : '';
+      html += `
+        <button type="button" class="mcq-opt ${optCls}" onclick="pickMCQ(${idx}, ${oIdx})">
+          <span class="mcq-opt-key">${letters[oIdx]}</span>
+          ${extraSvg}
+          <span>${optText}</span>
+        </button>
+      `;
+    });
+    html += `</div>`;
+    if (isGraded) {
+      html += `<div class="explain-box"><strong>補充教學：</strong>${item.explain}</div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div></div>`;
+  sec.innerHTML = html;
+}
+
+function pickMCQ(qIdx, optIdx) {
+  if (state.submitted) return;
+  state.mcqAnswers[qIdx] = optIdx;
+  renderQ1();
+  updateProgress();
+}
+
+/* =========================================================================
+   八、渲染第 2～5 大題 SVG（標籤全在虛線框外側 + 光暈）
+   ========================================================================= */
+function renderSlotLabel(s) {
+  const halfW = s.w / 2;
+  const halfH = s.h / 2;
+  let x = s.x, y = s.y, anchor = 'middle';
+  if (s.lblPos === 'top') {
+    x = s.x; y = s.y - halfH - 16; anchor = 'middle';
+  } else if (s.lblPos === 'bottom') {
+    x = s.x; y = s.y + halfH + 24; anchor = 'middle';
+  } else if (s.lblPos === 'left') {
+    x = s.x - halfW - 14; y = s.y + 5; anchor = 'end';
+  } else if (s.lblPos === 'right') {
+    x = s.x + halfW + 14; y = s.y + 5; anchor = 'start';
+  }
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="svg-label" font-size="14" font-weight="800" fill="#1e293b">${escapeHtml(s.label)}</text>`;
+}
+
+function renderPlacedSymbol(slot) {
+  const c = '#0b4fa3';
+  const type = slot.comp;
+  if (!type) return '';
+  const rot = slot.orient === 'v' ? (slot.flipped ? -90 : 90) : (slot.flipped ? 180 : 0);
+
+  if (type === 'spdt') {
+    const hw = slot.w / 2;
+    const hh = slot.h / 2;
+    return `<g transform="translate(${slot.x},${slot.y})">
+      <circle cx="${-hw}" cy="0" r="5" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+      <circle cx="${hw}" cy="0" r="5" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+      <circle cx="0" cy="${hh}" r="5" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+      <line x1="0" y1="${hh}" x2="${-hw + 8}" y2="3" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+    </g>`;
+  }
+
+  const len = (slot.orient === 'v' ? slot.h : slot.w) / 2;
+  let body = '';
+  if (type === 'battery') {
+    body = `
+      <line x1="${-len}" y1="0" x2="-7" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <line x1="-7" y1="-22" x2="-7" y2="22" stroke="#dc2626" stroke-width="3.5"/>
+      <line x1="7" y1="-12" x2="7" y2="12" stroke="#1e40af" stroke-width="6.5"/>
+      <line x1="7" y1="0" x2="${len}" y2="0" stroke="${c}" stroke-width="3.5"/>
+    `;
+  } else if (type === 'spst') {
+    body = `
+      <line x1="${-len}" y1="0" x2="-18" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <circle cx="-18" cy="0" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+      <line x1="-18" y1="0" x2="15" y2="-16" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="18" cy="0" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+      <line x1="18" y1="0" x2="${len}" y2="0" stroke="${c}" stroke-width="3.5"/>
+    `;
+  } else if (type === 'resistor') {
+    body = `<path d="M${-len} 0 H-24 L-18 -13 L-9 13 L0 -13 L9 13 L18 -13 L24 0 H${len}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  } else if (type === 'diode') {
+    body = `
+      <line x1="${-len}" y1="0" x2="-12" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <polygon points="-12,-14 -12,14 12,0" fill="${c}"/>
+      <line x1="12" y1="-14" x2="12" y2="14" stroke="${c}" stroke-width="4.5"/>
+      <line x1="12" y1="0" x2="${len}" y2="0" stroke="${c}" stroke-width="3.5"/>
+    `;
+  } else if (type === 'led') {
+    body = `
+      <line x1="${-len}" y1="0" x2="-12" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <polygon points="-12,-14 -12,14 12,0" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="12" y1="-14" x2="12" y2="14" stroke="#b91c1c" stroke-width="4.5"/>
+      <line x1="12" y1="0" x2="${len}" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <line x1="-2" y1="-17" x2="8" y2="-27" stroke="#d97706" stroke-width="2.5"/>
+      <polygon points="8,-27 2,-26 7,-21" fill="#d97706"/>
+      <line x1="8" y1="-13" x2="18" y2="-23" stroke="#d97706" stroke-width="2.5"/>
+      <polygon points="18,-23 12,-22 17,-17" fill="#d97706"/>
+    `;
+  } else if (type === 'capacitor') {
+    body = `
+      <line x1="${-len}" y1="0" x2="-6" y2="0" stroke="${c}" stroke-width="3.5"/>
+      <line x1="-6" y1="-22" x2="-6" y2="22" stroke="#dc2626" stroke-width="4"/>
+      <path d="M10 -22 Q0 0 10 22" fill="none" stroke="#1e40af" stroke-width="4"/>
+      <line x1="5" y1="0" x2="${len}" y2="0" stroke="${c}" stroke-width="3.5"/>
+    `;
+  }
+  return `<g transform="translate(${slot.x},${slot.y}) rotate(${rot})">${body}</g>`;
+}
+
+function renderTask(taskId) {
+  const task = state.tasks[taskId];
+  const sec = document.getElementById('tab-' + taskId);
+  const terms = getTaskTerminals(task);
+  const showSolution = state.submitted && state.viewMode[taskId] === 'sol';
+  const grade = state.results ? state.results[taskId] : null;
+
+  let headerExtra = '';
+  if (state.submitted && grade) {
+    headerExtra = `
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge ${grade.score === grade.max ? 'badge-green' : 'badge-warn'}">得分：${grade.score} / ${grade.max} 分</span>
+        <div class="view-switch no-print">
+          <button type="button" class="${!showSolution ? 'active' : ''}" onclick="setViewMode('${taskId}','mine')">我的作答</button>
+          <button type="button" class="${showSolution ? 'active' : ''}" onclick="setViewMode('${taskId}','sol')">標準解答與互動模擬</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (showSolution) {
+    sec.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">${task.title}</h2>
+          ${headerExtra}
+        </div>
+        ${renderSolutionSimulator(taskId)}
+      </div>
+    `;
+    return;
+  }
+
+  const hintText = task.mode === 'place'
+    ? '步驟 A：先點選左側「零件符號工具箱」的元件，再點擊畫布上的虛線槽位放入；放入有極性元件後，點「↻ 翻轉」可對調方向。'
+    : (task.mode === 'wire'
+      ? '步驟 B：依序點擊畫布上的兩個圓形端點即可連接導線（點擊已畫好的導線可單條刪除）。'
+      : '步驟 C：點擊有極性零件旁側的「?」圓形標籤，切換標示 +（紅）與 −（藍）；無極性零件不需標示。');
+
+  let html = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">${task.title}</h2>
+        ${headerExtra}
+      </div>
+      <p class="task-desc">${task.desc}</p>
+
+      <div class="sim-toolbar no-print">
+        <div class="mode-group">
+          <button type="button" class="mode-btn ${task.mode==='place'?'active':''}" onclick="setTaskMode('${taskId}','place')">A｜放置零件</button>
+          <button type="button" class="mode-btn ${task.mode==='wire'?'active':''}" onclick="setTaskMode('${taskId}','wire')">B｜畫線接線</button>
+          <button type="button" class="mode-btn ${task.mode==='pol'?'active':''}" onclick="setTaskMode('${taskId}','pol')">C｜標示 + / − 極性</button>
+        </div>
+        <div class="mode-group">
+          <button type="button" class="btn btn-outline btn-sm" onclick="undoWire('${taskId}')">復原接線</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearWires('${taskId}')">清空接線</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="resetTask('${taskId}')">重置本題</button>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <aside class="toolbox no-print">
+          <h3 class="toolbox-title">零件符號工具箱</h3>
+          <div class="tool-grid">
+            ${COMP_TYPES.map(c => `
+              <button type="button" class="tool-card ${task.selectedTool===c.id?'active':''}" onclick="selectTool('${taskId}','${c.id}')">
+                ${renderToolIconSVG(c.id)}
+                <div>
+                  <div class="tool-name">${c.name}</div>
+                  <div class="tool-sub">${c.sub}</div>
+                </div>
+              </button>
+            `).join('')}
+            <button type="button" class="tool-card ${task.selectedTool==='eraser'?'active':''}" onclick="selectTool('${taskId}','eraser')">
+              <span style="font-size:1.4rem;width:46px;text-align:center;flex-shrink:0;">🧹</span>
+              <div>
+                <div class="tool-name">橡皮擦／移除</div>
+                <div class="tool-sub">點擊槽位移除元件</div>
+              </div>
+            </button>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap">
+          <svg class="circuit-svg" viewBox="0 0 960 500" id="svg-${taskId}">
+            <!-- 已連接導線 -->
+            ${task.wires.map((w, i) => {
+              const a = terms[w.a], b = terms[w.b];
+              if (!a || !b) return '';
+              return `<g class="svg-wire" onclick="removeWire('${taskId}',${i})">
+                <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="transparent" stroke-width="18"/>
+                <line class="wire-vis" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#0b4fa3" stroke-width="4" stroke-linecap="round"/>
+              </g>`;
+            }).join('')}
+
+            <!-- 槽位虛線框、外側標籤與元件符號 -->
+            ${task.slots.map(s => {
+              const info = s.comp ? compInfo(s.comp) : null;
+              const isPlaced = !!s.comp;
+              const strokeCol = state.submitted ? (s.comp === s.req ? '#15803d' : '#dc2626') : '#94a3b8';
+              // 翻轉按鈕位置避開標籤
+              const flipX = s.orient === 'v' ? (s.lblPos === 'left' ? s.x + s.w/2 + 34 : s.x - s.w/2 - 34) : s.x;
+              const flipY = s.orient === 'v' ? s.y : (s.lblPos === 'top' ? s.y + s.h/2 + 18 : s.y - s.h/2 - 18);
+              return `
+                <g class="svg-slot-box" onclick="onSlotClick('${taskId}','${s.id}')">
+                  <rect class="slot-hit" x="${s.x - s.w/2}" y="${s.y - s.h/2}" width="${s.w}" height="${s.h}" rx="12"
+                    fill="${isPlaced ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)'}"
+                    stroke="${strokeCol}" stroke-width="${isPlaced ? 2 : 2.5}" stroke-dasharray="${isPlaced ? 'none' : '7 5'}"/>
+                </g>
+                ${renderSlotLabel(s)}
+                ${renderPlacedSymbol(s)}
+                ${isPlaced && info && info.polarized ? `
+                  <g class="svg-flip-btn" onclick="flipSlot('${taskId}','${s.id}')">
+                    <rect x="${flipX - 28}" y="${flipY - 12}" width="56" height="24" rx="12" fill="#e0eefc" stroke="#0b4fa3" stroke-width="1.5"/>
+                    <text x="${flipX}" y="${flipY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#0b4fa3">↻ 翻轉</text>
+                  </g>
+                ` : ''}
+              `;
+            }).join('')}
+
+            <!-- 極性標示按鈕 (?, +, −) 放在符號內側角落，遠離端點圓圈 -->
+            ${task.slots.map(s => {
+              const info = s.comp ? compInfo(s.comp) : null;
+              if (!info || !info.polarized) return '';
+              const p1 = s.orient === 'v'
+                ? { x: s.x - s.w/2 + 14, y: s.y - s.h/2 + 22 }
+                : { x: s.x - s.w/2 + 24, y: s.y - s.h/2 + 16 };
+              const p2 = s.orient === 'v'
+                ? { x: s.x - s.w/2 + 14, y: s.y + s.h/2 - 22 }
+                : { x: s.x + s.w/2 - 24, y: s.y - s.h/2 + 16 };
+              const badge = (pt, val, idx) => {
+                const bg = val === 1 ? '#dc2626' : (val === -1 ? '#1e40af' : '#e2e8f0');
+                const fg = val === 0 ? '#334155' : '#ffffff';
+                const txt = val === 1 ? '+' : (val === -1 ? '−' : '?');
+                return `<g class="svg-pol-badge" onclick="cyclePol('${taskId}','${s.id}',${idx})">
+                  <circle cx="${pt.x}" cy="${pt.y}" r="13" fill="${bg}" stroke="#ffffff" stroke-width="2"/>
+                  <text x="${pt.x}" y="${pt.y + 5}" text-anchor="middle" font-size="15" font-weight="900" fill="${fg}">${txt}</text>
+                </g>`;
+              };
+              return badge(p1, s.pol[0], 0) + badge(p2, s.pol[1], 1);
+            }).join('')}
+
+            <!-- 端點圓圈與節點標籤 -->
+            ${Object.values(terms).map(pt => {
+              const active = task.pendingNode === pt.id;
+              return `<g class="svg-term" onclick="onTermClick('${taskId}','${pt.id}')">
+                <circle class="term-dot" cx="${pt.x}" cy="${pt.y}" r="${active ? 11 : 7}"
+                  fill="${active ? '#f59e0b' : '#ffffff'}" stroke="${active ? '#b45309' : '#0b4fa3'}" stroke-width="3"/>
+                ${pt.lbl ? `<text x="${pt.x}" y="${pt.y + (pt.lblDy || 24)}" text-anchor="middle" class="svg-label" font-size="13" font-weight="800" fill="#0b4fa3">${escapeHtml(pt.lbl)}</text>` : ''}
+              </g>`;
+            }).join('')}
+          </svg>
+          <div class="hint-banner">${hintText}</div>
+        </div>
+      </div>
+
+      ${grade ? `
+        <div class="result-panel">
+          <strong style="color:#0b4fa3;font-size:1.05rem;">批改診斷與補充教學：</strong>
+          <ul class="result-list">
+            ${grade.notes.map(n => `<li class="${n.ok ? 'ok' : 'err'}">${n.msg}</li>`).join('')}
+          </ul>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  sec.innerHTML = html;
+}
+
+/* =========================================================================
+   九、互動事件
+   ========================================================================= */
+function setTaskMode(taskId, mode) {
+  state.tasks[taskId].mode = mode;
+  state.tasks[taskId].pendingNode = null;
+  renderTask(taskId);
+}
+function selectTool(taskId, toolId) {
+  state.tasks[taskId].selectedTool = toolId;
+  state.tasks[taskId].mode = 'place';
+  renderTask(taskId);
+}
+function onSlotClick(taskId, slotId) {
+  if (state.submitted) return;
+  const task = state.tasks[taskId];
+  if (task.mode !== 'place') return;
+  const slot = task.slots.find(s => s.id === slotId);
+  if (task.selectedTool === 'eraser') {
+    slot.comp = null; slot.flipped = false; slot.pol = [0, 0];
+  } else {
+    slot.comp = task.selectedTool;
+    slot.pol = [0, 0];
+  }
+  renderTask(taskId);
+  updateProgress();
+}
+function flipSlot(taskId, slotId) {
+  if (state.submitted) return;
+  const slot = state.tasks[taskId].slots.find(s => s.id === slotId);
+  slot.flipped = !slot.flipped;
+  renderTask(taskId);
+}
+function cyclePol(taskId, slotId, idx) {
+  if (state.submitted) return;
+  const slot = state.tasks[taskId].slots.find(s => s.id === slotId);
+  slot.pol[idx] = slot.pol[idx] === 0 ? 1 : (slot.pol[idx] === 1 ? -1 : 0);
+  renderTask(taskId);
+  updateProgress();
+}
+function onTermClick(taskId, termId) {
+  if (state.submitted) return;
+  const task = state.tasks[taskId];
+  if (task.mode !== 'wire') task.mode = 'wire';
+  if (!task.pendingNode) task.pendingNode = termId;
+  else if (task.pendingNode === termId) task.pendingNode = null;
+  else {
+    const a = task.pendingNode, b = termId;
+    if (!task.wires.some(w => (w.a === a && w.b === b) || (w.a === b && w.b === a))) {
+      task.wires.push({ a, b });
+    }
+    task.pendingNode = null;
+  }
+  renderTask(taskId);
+  updateProgress();
+}
+function removeWire(taskId, idx) {
+  if (state.submitted) return;
+  state.tasks[taskId].wires.splice(idx, 1);
+  renderTask(taskId);
+  updateProgress();
+}
+function undoWire(taskId) {
+  if (state.submitted) return;
+  state.tasks[taskId].wires.pop();
+  renderTask(taskId);
+  updateProgress();
+}
+function clearWires(taskId) {
+  if (state.submitted) return;
+  state.tasks[taskId].wires = [];
+  state.tasks[taskId].pendingNode = null;
+  renderTask(taskId);
+  updateProgress();
+}
+function resetTask(taskId) {
+  if (state.submitted) return;
+  const task = state.tasks[taskId];
+  task.slots.forEach(s => { s.comp = null; s.flipped = false; s.pol = [0, 0]; });
+  task.wires = [];
+  task.pendingNode = null;
+  renderTask(taskId);
+  updateProgress();
+}
+function setViewMode(taskId, mode) {
+  state.viewMode[taskId] = mode;
+  renderTask(taskId);
+}
+
+/* =========================================================================
+   十、標準解答與即時動態模擬器（Q2～Q5）
+   ========================================================================= */
+function renderSolutionSimulator(taskId) {
+  if (taskId === 'q2') {
+    const on = state.simState.q2On;
+    return `
+      <div class="canvas-wrap">
+        <div class="sim-ctrl-bar">
+          <button type="button" class="btn ${on?'btn-success':'btn-primary'}" onclick="toggleSim('q2On')">開關：${on?'ON（導通）':'OFF（斷路）'}</button>
+          <div class="meter-box">
+            <span class="meter-item">電源：6.0 V</span>
+            <span class="meter-item">限流電阻：330 Ω</span>
+            <span class="meter-item" style="color:${on?'#15803d':'#475569'}">電流 I = ${on?'12.1':'0.0'} mA</span>
+          </div>
+        </div>
+        <svg class="circuit-svg" viewBox="0 0 960 460">
+          <path d="M240 110 H720 V350 H240 Z" fill="none" stroke="#0b4fa3" stroke-width="4.5"/>
+          ${on ? `<path d="M240 110 H720 V350 H240 Z" fill="none" stroke="#f97316" stroke-width="4.5" class="current-flow"/>` : ''}
+          <rect x="215" y="195" width="50" height="70" fill="#fafdff"/>
+          <line x1="218" y1="220" x2="262" y2="220" stroke="#dc2626" stroke-width="4"/>
+          <line x1="228" y1="236" x2="252" y2="236" stroke="#1e40af" stroke-width="7"/>
+          <text x="195" y="216" class="svg-label" font-size="16" font-weight="900" fill="#dc2626">+</text>
+          <text x="195" y="246" class="svg-label" font-size="18" font-weight="900" fill="#1e40af">−</text>
+          <rect x="430" y="86" width="100" height="48" fill="#fafdff"/>
+          <circle cx="445" cy="110" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <circle cx="515" cy="110" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <line x1="445" y1="110" x2="${on?515:505}" y2="${on?110:82}" stroke="#d97706" stroke-width="4"/>
+          <text x="480" y="72" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">單切開關 (${on?'ON':'OFF'})</text>
+          <rect x="695" y="190" width="50" height="80" fill="#fafdff"/>
+          <path d="M720 190 V202 L707 209 L733 219 L707 229 L733 239 L707 249 L720 256 V270" fill="none" stroke="#0b4fa3" stroke-width="3.5"/>
+          <text x="760" y="235" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">330 Ω</text>
+          <rect x="440" y="324" width="80" height="52" fill="#fafdff"/>
+          ${on ? `<circle cx="480" cy="350" r="36" fill="rgba(239,68,68,0.35)"/>` : ''}
+          <polygon points="494,336 494,364 468,350" fill="${on?'#ef4444':'#94a3b8'}" stroke="#b91c1c" stroke-width="2"/>
+          <line x1="468" y1="336" x2="468" y2="364" stroke="#b91c1c" stroke-width="4.5"/>
+          <text x="480" y="398" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">LED (右 + / 左 −)</text>
+        </svg>
+        <div class="hint-banner">公式：I = (6.0V − 2.0V) / 330Ω ≈ 12.1 mA。開關切到 ON 時，傳統電流由電池 (+) 順向流經開關、電阻、LED (+) → LED (−) 回到電池 (−)。</div>
+      </div>
+    `;
+  }
+
+  if (taskId === 'q3') {
+    const on = state.simState.q3On;
+    return `
+      <div class="canvas-wrap">
+        <div class="sim-ctrl-bar">
+          <button type="button" class="btn ${on?'btn-success':'btn-primary'}" onclick="toggleSim('q3On')">開關：${on?'ON（導通）':'OFF（斷路）'}</button>
+          <div class="meter-box">
+            <span class="meter-item">兩顆 LED 壓降：2.0V + 2.0V = 4.0 V</span>
+            <span class="meter-item" style="color:${on?'#15803d':'#475569'}">串聯電流 I = ${on?'6.1':'0.0'} mA</span>
+          </div>
+        </div>
+        <svg class="circuit-svg" viewBox="0 0 960 460">
+          <path d="M220 110 H740 V350 H220 Z" fill="none" stroke="#0b4fa3" stroke-width="4.5"/>
+          ${on ? `<path d="M220 110 H740 V350 H220 Z" fill="none" stroke="#f97316" stroke-width="4.5" class="current-flow"/>` : ''}
+          <rect x="195" y="195" width="50" height="70" fill="#fafdff"/>
+          <line x1="198" y1="220" x2="242" y2="220" stroke="#dc2626" stroke-width="4"/>
+          <line x1="208" y1="236" x2="232" y2="236" stroke="#1e40af" stroke-width="7"/>
+          <text x="175" y="216" class="svg-label" font-size="16" font-weight="900" fill="#dc2626">+</text>
+          <text x="175" y="246" class="svg-label" font-size="18" font-weight="900" fill="#1e40af">−</text>
+          <rect x="300" y="86" width="100" height="48" fill="#fafdff"/>
+          <circle cx="315" cy="110" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <circle cx="385" cy="110" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <line x1="315" y1="110" x2="${on?385:375}" y2="${on?110:82}" stroke="#d97706" stroke-width="4"/>
+          <text x="350" y="72" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">控制開關</text>
+          <rect x="570" y="86" width="80" height="48" fill="#fafdff"/>
+          <path d="M570 110 H582 L588 98 L598 122 L608 98 L618 122 L628 98 L636 110 H650" fill="none" stroke="#0b4fa3" stroke-width="3.5"/>
+          <text x="610" y="72" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">330 Ω</text>
+          <rect x="715" y="200" width="50" height="60" fill="#fafdff"/>
+          ${on ? `<circle cx="740" cy="230" r="24" fill="rgba(239,68,68,0.22)"/>` : ''}
+          <polygon points="726,217 754,217 740,243" fill="${on?'#ef4444':'#94a3b8'}" stroke="#b91c1c" stroke-width="2"/>
+          <line x1="726" y1="243" x2="754" y2="243" stroke="#b91c1c" stroke-width="4"/>
+          <text x="774" y="235" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">LED 1 (上+/下−)</text>
+          <rect x="440" y="324" width="80" height="52" fill="#fafdff"/>
+          ${on ? `<circle cx="480" cy="350" r="24" fill="rgba(239,68,68,0.22)"/>` : ''}
+          <polygon points="494,336 494,364 468,350" fill="${on?'#ef4444':'#94a3b8'}" stroke="#b91c1c" stroke-width="2"/>
+          <line x1="468" y1="336" x2="468" y2="364" stroke="#b91c1c" stroke-width="4"/>
+          <text x="480" y="398" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">LED 2 (右+/左−)</text>
+        </svg>
+        <div class="hint-banner">串聯特色：電流處處相等（約 6.1 mA），若其中一顆拔除或接反，整條迴路都會熄滅。</div>
+      </div>
+    `;
+  }
+
+  if (taskId === 'q4') {
+    const on = state.simState.q4On;
+    return `
+      <div class="canvas-wrap">
+        <div class="sim-ctrl-bar">
+          <button type="button" class="btn ${on?'btn-success':'btn-primary'}" onclick="toggleSim('q4On')">單路開關：${on?'ON（導通）':'OFF（斷路）'}</button>
+          <div class="meter-box">
+            <span class="meter-item">單路電流：${on?'12.1':'0.0'} mA</span>
+            <span class="meter-item">各支路電流：約 ${on?'6.05':'0.0'} mA</span>
+            <span class="meter-item">共用電阻：330 Ω</span>
+          </div>
+        </div>
+        <svg class="circuit-svg" viewBox="0 0 960 460">
+          <path d="M170 120 H540 V330 H820 V210 H540 M820 330 V400 H170 V120" fill="none" stroke="#0b4fa3" stroke-width="4.5"/>
+          ${on ? `<path d="M170 120 H540 V210 H820 V400 H170 Z M540 210 V330 H820" fill="none" stroke="#f97316" stroke-width="4" class="current-flow"/>` : ''}
+          <circle cx="540" cy="120" r="6" fill="#0f172a"/>
+          <circle cx="820" cy="400" r="6" fill="#0f172a"/>
+          <text x="540" y="96" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#dc2626">分流點 J+</text>
+          <text x="820" y="428" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#1e40af">匯流點 J−</text>
+          <rect x="145" y="220" width="50" height="70" fill="#fafdff"/>
+          <line x1="148" y1="245" x2="192" y2="245" stroke="#dc2626" stroke-width="4"/>
+          <line x1="158" y1="261" x2="182" y2="261" stroke="#1e40af" stroke-width="7"/>
+          <text x="125" y="242" class="svg-label" font-size="16" font-weight="900" fill="#dc2626">+</text>
+          <text x="125" y="272" class="svg-label" font-size="18" font-weight="900" fill="#1e40af">−</text>
+          <rect x="240" y="96" width="90" height="48" fill="#fafdff"/>
+          <circle cx="255" cy="120" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <circle cx="315" cy="120" r="5" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+          <line x1="255" y1="120" x2="${on?315:305}" y2="${on?120:92}" stroke="#d97706" stroke-width="4"/>
+          <text x="285" y="80" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">單路開關</text>
+          <rect x="395" y="96" width="84" height="48" fill="#fafdff"/>
+          <path d="M395 120 H407 L413 108 L423 132 L433 108 L443 132 L453 108 L461 120 H479" fill="none" stroke="#0b4fa3" stroke-width="3.5"/>
+          <text x="437" y="80" text-anchor="middle" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">共用電阻 330Ω</text>
+          ${[210, 330].map((cy, i) => `
+            <rect x="640" y="${cy-25}" width="80" height="50" fill="#fafdff"/>
+            ${on ? `<circle cx="680" cy="${cy}" r="28" fill="rgba(239,68,68,0.28)"/>` : ''}
+            <polygon points="666,${cy-13} 666,${cy+13} 692,${cy}" fill="${on?'#ef4444':'#94a3b8'}" stroke="#b91c1c" stroke-width="2"/>
+            <line x1="692" y1="${cy-13}" x2="692" y2="${cy+13}" stroke="#b91c1c" stroke-width="4"/>
+            <text x="680" y="${i===0?cy-30:cy+40}" text-anchor="middle" class="svg-label" font-size="13" font-weight="800" fill="#0b4fa3">LED 支路 ${i+1} (左+/右−)</text>
+          `).join('')}
+        </svg>
+        <div class="hint-banner">並聯特色：單路電流在 J+ 分流進入兩條平行的 LED 支路，於 J− 匯流回電池負極。</div>
+      </div>
+    `;
+  }
+
+  const sw = state.simState.q5Switch;
+  const vc = state.simState.q5Vc;
+  const iVal = state.simState.q5I;
+  const pct = Math.min(100, Math.round((vc / 6.0) * 100));
+  const ledGlow = sw === 'dis' && vc > 2.0 ? Math.min(1, (vc - 2.0) / 4.0) : 0;
+
+  return `
+    <div class="canvas-wrap">
+      <div class="sim-ctrl-bar">
+        <div class="mode-group">
+          <button type="button" class="btn btn-sm ${sw==='chg'?'btn-primary':'btn-outline'}" onclick="setQ5Switch('chg')">充電側 (CHG)</button>
+          <button type="button" class="btn btn-sm ${sw==='off'?'btn-warn':'btn-outline'}" onclick="setQ5Switch('off')">中間斷路</button>
+          <button type="button" class="btn btn-sm ${sw==='dis'?'btn-success':'btn-outline'}" onclick="setQ5Switch('dis')">放電側 (DIS)</button>
+        </div>
+        <div class="meter-box">
+          <span class="meter-item">
+            電容電壓 Vc：<span id="q5VcText">${vc.toFixed(2)}</span> V
+            <span class="vc-bar-wrap"><span class="vc-bar-fill" id="q5VcBar" style="width:${pct}%"></span></span>
+          </span>
+          <span class="meter-item">電流 I：<span id="q5IText">${iVal.toFixed(1)}</span> mA</span>
+        </div>
+      </div>
+      <svg class="circuit-svg" viewBox="0 0 960 460">
+        <path d="M185 125 H394 M526 125 H755 V405 H185 V125 M460 161 V405" fill="none" stroke="#0b4fa3" stroke-width="4.5"/>
+        <circle cx="460" cy="405" r="6" fill="#0f172a"/>
+        ${sw==='chg' ? `<path d="M185 125 H394 L460 161 V405 H185 Z" fill="none" stroke="#f97316" stroke-width="4" class="current-flow"/>` : ''}
+        ${sw==='dis' && vc>2.0 ? `<path d="M460 161 L526 125 H755 V405 H460 Z" fill="none" stroke="#22c55e" stroke-width="4" class="current-flow"/>` : ''}
+        <rect x="160" y="220" width="50" height="70" fill="#fafdff"/>
+        <line x1="163" y1="245" x2="207" y2="245" stroke="#dc2626" stroke-width="4"/>
+        <line x1="173" y1="261" x2="197" y2="261" stroke="#1e40af" stroke-width="7"/>
+        <text x="140" y="242" class="svg-label" font-size="16" font-weight="900" fill="#dc2626">+</text>
+        <text x="140" y="272" class="svg-label" font-size="18" font-weight="900" fill="#1e40af">−</text>
+        <circle cx="394" cy="125" r="6" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <circle cx="526" cy="125" r="6" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <circle cx="460" cy="161" r="6" fill="#fff" stroke="#0b4fa3" stroke-width="3"/>
+        <line x1="460" y1="161" x2="${sw==='chg'?394:(sw==='dis'?526:460)}" y2="${sw==='off'?110:125}" stroke="#d97706" stroke-width="4.5"/>
+        <text x="384" y="102" text-anchor="middle" class="svg-label" font-size="13" font-weight="800" fill="#1d6fd1">CHG</text>
+        <text x="536" y="102" text-anchor="middle" class="svg-label" font-size="13" font-weight="800" fill="#15803d">DIS</text>
+        <rect x="430" y="250" width="60" height="50" fill="#fafdff"/>
+        <line x1="432" y1="264" x2="488" y2="264" stroke="#dc2626" stroke-width="5"/>
+        <path d="M432 288 Q460 276 488 288" fill="none" stroke="#1e40af" stroke-width="5"/>
+        <text x="412" y="278" text-anchor="end" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">4700 μF</text>
+        <rect x="595" y="100" width="76" height="50" fill="#fafdff"/>
+        <path d="M595 125 H607 L613 113 L623 137 L633 113 L643 137 L653 113 L661 125 H671" fill="none" stroke="#0b4fa3" stroke-width="3.5"/>
+        <text x="633" y="88" text-anchor="middle" class="svg-label" font-size="13" font-weight="800" fill="#0b4fa3">330 Ω</text>
+        <rect x="730" y="246" width="50" height="58" fill="#fafdff"/>
+        <circle id="q5LedGlow" cx="755" cy="275" r="32" fill="rgba(239,68,68,${(ledGlow*0.55).toFixed(2)})"/>
+        <polygon id="q5LedTri" points="741,262 769,262 755,288" fill="${ledGlow>0.05?'#ef4444':'#94a3b8'}" stroke="#b91c1c" stroke-width="2"/>
+        <line x1="741" y1="288" x2="769" y2="288" stroke="#b91c1c" stroke-width="4"/>
+        <text x="794" y="280" class="svg-label" font-size="14" font-weight="800" fill="#0b4fa3">LED</text>
+      </svg>
+      <div class="hint-banner">先點「充電側 (CHG)」將電容充飽至 6.0V，再切到「放電側 (DIS)」觀察 LED 由亮漸暗（τ = RC ≈ 1.55 秒）。</div>
+    </div>
+  `;
+}
+
+function toggleSim(key) {
+  state.simState[key] = !state.simState[key];
+  renderTask(state.activeTab);
+}
+function setQ5Switch(mode) {
+  state.simState.q5Switch = mode;
+  renderTask('q5');
+}
+
+setInterval(() => {
+  if (state.activeTab !== 'q5' || !state.submitted || state.viewMode.q5 !== 'sol') return;
+  const dt = 0.08, tau = 1.55;
+  let vc = state.simState.q5Vc, iMa = 0;
+  if (state.simState.q5Switch === 'chg') {
+    vc = Math.min(6.0, vc + ((6.0 - vc) / 0.35) * dt);
+    iMa = (6.0 - vc) / 0.05;
+  } else if (state.simState.q5Switch === 'dis') {
+    if (vc > 2.0) {
+      iMa = ((vc - 2.0) / 330) * 1000;
+      vc = Math.max(2.0, vc - ((vc - 2.0) / tau) * dt);
+    }
+  }
+  state.simState.q5Vc = vc;
+  state.simState.q5I = iMa;
+  const vcEl = document.getElementById('q5VcText');
+  const iEl = document.getElementById('q5IText');
+  const bar = document.getElementById('q5VcBar');
+  const glow = document.getElementById('q5LedGlow');
+  const tri = document.getElementById('q5LedTri');
+  if (vcEl) vcEl.textContent = vc.toFixed(2);
+  if (iEl) iEl.textContent = iMa.toFixed(1);
+  if (bar) bar.style.width = Math.min(100, (vc / 6.0) * 100) + '%';
+  const g = state.simState.q5Switch === 'dis' && vc > 2.0 ? Math.min(1, (vc - 2.0) / 4.0) : 0;
+  if (glow) glow.setAttribute('fill', `rgba(239,68,68,${(g * 0.55).toFixed(2)})`);
+  if (tri) tri.setAttribute('fill', g > 0.05 ? '#ef4444' : '#94a3b8');
+}, 80);
+
+/* =========================================================================
+   十一、進度條、交卷批改與成績總覽
+   ========================================================================= */
+function isTaskStarted(taskId) {
+  if (taskId === 'q1') return Object.keys(state.mcqAnswers).length === 10;
+  const t = state.tasks[taskId];
+  return t.slots.every(s => !!s.comp) && t.wires.length >= 3;
+}
+
+function updateProgress() {
+  let done = 0;
+  ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(id => {
+    const ok = isTaskStarted(id);
+    if (ok) done++;
+    const btn = document.querySelector(`.tab-btn[data-tab="${id}"]`);
+    if (btn) btn.classList.toggle('done-badge', ok);
+  });
+  document.getElementById('progressText').textContent = `已完成 ${done}/5 大題`;
+  document.getElementById('progressBar').style.width = (done / 5 * 100) + '%';
+}
+
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  ['q1', 'q2', 'q3', 'q4', 'q5', 'summary'].forEach(id => {
+    document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabId);
+  });
+  if (tabId === 'q1') renderQ1();
+  else if (tabId === 'summary') renderSummary();
+  else renderTask(tabId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function onSubmitClick() {
+  const undone = ['q1', 'q2', 'q3', 'q4', 'q5'].filter(id => !isTaskStarted(id));
+  if (undone.length > 0) {
+    showModal(
+      '尚有未完成題目',
+      `您還有 ${undone.length} 個大題尚未完成作答，確定要直接交卷批改嗎？`,
+      [
+        { text: '繼續作答', cls: 'btn-outline' },
+        { text: '確定交卷', cls: 'btn-success', onClick: gradeAll }
+      ]
+    );
+  } else {
+    gradeAll();
+  }
+}
+
+function gradeAll() {
+  let q1Score = 0;
+  MCQ_QUESTIONS.forEach((item, idx) => {
+    if (state.mcqAnswers[idx] === item.ans) q1Score += 3;
+  });
+  state.results = {
+    q1: { score: q1Score, max: 30 },
+    q2: gradeQ2(),
+    q3: gradeQ3(),
+    q4: gradeQ4(),
+    q5: gradeQ5()
+  };
+  state.submitted = true;
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('printBtn').classList.remove('hidden');
+  document.getElementById('resetAllBtn').classList.remove('hidden');
+  document.getElementById('summaryTabBtn').classList.remove('hidden');
+  document.getElementById('tabsNav').classList.add('has-summary');
+  renderQ1();
+  ['q2', 'q3', 'q4', 'q5'].forEach(renderTask);
+  switchTab('summary');
+}
+
+function renderSummary() {
+  const r = state.results;
+  const total = r.q1.score + r.q2.score + r.q3.score + r.q4.score + r.q5.score;
+  const cls = document.getElementById('stuCls').value || '—';
+  const seat = document.getElementById('stuSeat').value || '—';
+  const name = document.getElementById('stuName').value || '同學';
+
+  let comment = total >= 90 ? '太棒了！你對基本電子元件、串並聯與電容充放電的觀念非常扎實！'
+    : (total >= 75 ? '表現很優秀！建議檢視扣分項目並操作「標準解答與互動模擬」，邁向滿分。'
+    : (total >= 60 ? '順利及格！請多留意「正負極性標示」與「LED 順向偏壓」的細節喔。'
+    : '加油！建議逐一查看各題的「補充教學」與「標準解答互動模擬」，動手操作一次會更容易理解！'));
+
+  const items = [
+    { id: 'q1', name: '1. 基本電子元件', s: r.q1.score, m: 30 },
+    { id: 'q2', name: '2. 基本電路通斷路', s: r.q2.score, m: 15 },
+    { id: 'q3', name: '3. 串聯電路', s: r.q3.score, m: 15 },
+    { id: 'q4', name: '4. 並聯電路', s: r.q4.score, m: 20 },
+    { id: 'q5', name: '5. 電容充放電', s: r.q5.score, m: 20 }
+  ];
+
+  document.getElementById('tab-summary').innerHTML = `
+    <div class="card">
+      <div class="score-hero">
+        <div class="score-circle">
+          <div class="num">${total}</div>
+          <div class="den">/ 100 分</div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 6px;font-size:1.55rem;">${escapeHtml(name)}（班級：${escapeHtml(cls)}　座號：${escapeHtml(seat)}）</h2>
+          <p style="margin:0;font-size:1.05rem;opacity:0.95;max-width:720px;">${comment}</p>
+        </div>
+      </div>
+      <div class="breakdown-grid">
+        ${items.map(it => `
+          <div class="breakdown-card">
+            <div style="display:flex;justify-content:space-between;font-weight:800;color:#0b4fa3;">
+              <span>${it.name}</span>
+              <span>${it.s} / ${it.m}</span>
+            </div>
+            <div class="b-bar-bg"><div class="b-bar-fill" style="width:${(it.s/it.m*100)}%;background:${it.s===it.m?'#15803d':'#0b4fa3'}"></div></div>
+            <button type="button" class="btn btn-outline btn-sm no-print" style="margin-top:10px;width:100%;" onclick="switchTab('${it.id}')">檢視詳解與模擬 →</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function confirmResetAll() {
+  showModal(
+    '重新測驗',
+    '確定要清除所有作答紀錄與成績，重新開始測驗嗎？',
+    [
+      { text: '取消', cls: 'btn-outline' },
+      { text: '確定重置', cls: 'btn-danger', onClick: () => location.reload() }
+    ]
+  );
+}
+
+/* =========================================================================
+   十二、初始化
+   ========================================================================= */
+initTasks();
+renderQ1();
+['q2', 'q3', 'q4', 'q5'].forEach(renderTask);
+updateProgress();
+</script>
+</body>
+</html>
