@@ -532,10 +532,63 @@ html, body {
 .svg-label {
   paint-order: stroke;
   stroke: #ffffff;
-  stroke-width: 4px;
+  stroke-width: 6px;
   stroke-linejoin: round;
   font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
   user-select: none;
+}
+
+/* ===== 第 2～5 頁頂部大字體操作步驟說明卡片 ===== */
+.steps-guide-card {
+  border: 2px solid #1d4ed8;
+  background: #eff6ff;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.steps-guide-title {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0b4fa3;
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-item {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #1e293b;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.72);
+  transition: all 0.15s ease;
+}
+
+.step-item.active {
+  background: #0b4fa3;
+  color: #ffffff;
+  border-color: #083b7a;
+  box-shadow: 0 4px 12px rgba(11, 79, 163, 0.22);
+}
+
+.step-now-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  background: #facc15;
+  color: #0f172a;
+  vertical-align: middle;
 }
 
 .hint-banner {
@@ -872,23 +925,21 @@ function renderToolIconSVG(type) {
    ========================================================================= */
 const MCQ_QUESTIONS = [
   {
-    q: '觀察下方的「電池」電路符號，關於其極性與符號代表意義，下列何者正確？',
+    q: '觀察「整流二極體」電路符號，何種接法會「順向導通」？',
     svg: `<svg width="260" height="96" viewBox="0 0 260 96">
-      <line x1="25" y1="50" x2="112" y2="50" stroke="#0b4fa3" stroke-width="4"/>
-      <line x1="112" y1="16" x2="112" y2="82" stroke="#1e293b" stroke-width="3"/>
-      <line x1="142" y1="32" x2="142" y2="66" stroke="#1e293b" stroke-width="7"/>
-      <line x1="142" y1="50" x2="235" y2="50" stroke="#0b4fa3" stroke-width="4"/>
-      <text x="64" y="34" font-size="15" fill="#475569" font-weight="700">長細線</text>
-      <text x="150" y="34" font-size="15" fill="#475569" font-weight="700">短粗線</text>
+      <line x1="35" y1="50" x2="100" y2="50" stroke="#0b4fa3" stroke-width="4"/>
+      <polygon points="100,24 100,76 156,50" fill="#0b4fa3"/>
+      <line x1="156" y1="22" x2="156" y2="78" stroke="#0b4fa3" stroke-width="6"/>
+      <line x1="156" y1="50" x2="225" y2="50" stroke="#0b4fa3" stroke-width="4"/>
     </svg>`,
     opts: [
-      '有極性；長細線為正極(+)、短粗線為負極(−)',
-      '有極性；長細線為負極(−)、短粗線為正極(+)',
-      '無極性；正反接電流方向完全相同',
-      '有極性；兩線一樣長，靠顏色區分正負極'
+      '三角形端接高電位(+)、垂直橫線端接低電位(−)時導通',
+      '垂直橫線端接正極(+)、三角形端接負極(−)時導通',
+      '不論怎麼接，電流都會雙向平均通過',
+      '只有交流電才能導通，直流電一律會被阻擋'
     ],
     ans: 0,
-    explain: '直流電池符號中，「長而細」代表正極(+)、「短而粗」代表負極(−)。記憶口訣：「正長細、負短粗」。'
+    explain: '將三角形視為箭頭：三角形底邊為陽極(A, 正極 +)、垂直橫線端為陰極(K, 負極 −)。當傳統電流由陽極順著箭頭方向流向陰極時為「順向偏壓」，二極體導通。'
   },
   {
     q: '觀察下方兩組「電線（導線）」交叉圖，關於導線連接狀態與極性，何者正確？',
@@ -1050,24 +1101,19 @@ const MCQ_QUESTIONS = [
     q: '觀察下方藍色「電解電容器」外觀圖，關於極性辨識與反接風險何者正確？',
     svg: `<svg width="280" height="136" viewBox="0 0 280 136">
       <rect x="102" y="14" width="76" height="70" rx="8" fill="#1d6fd1" stroke="#0b4fa3" stroke-width="2.5"/>
-      <rect x="152" y="15" width="18" height="68" fill="#ffffff"/>
-      <text x="161" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
-      <text x="161" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
-      <text x="161" y="75" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">−</text>
+      <rect x="152" y="15" width="18" height="68" fill="#e2e8f0"/>
       <text x="126" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4700μF</text>
       <line x1="124" y1="84" x2="124" y2="126" stroke="#475569" stroke-width="4.5"/>
       <line x1="158" y1="84" x2="158" y2="108" stroke="#475569" stroke-width="4.5"/>
-      <text x="108" y="124" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">長腳 (+)</text>
-      <text x="174" y="108" text-anchor="start" font-size="12" font-weight="700" fill="#1e40af">短腳 / 白色條紋 (−)</text>
     </svg>`,
     opts: [
-      '無極性；白色條紋只是用來印容量數值',
-      '有極性；白色條紋側與短腳為正極(+)',
-      '有極性；外殼白色負極條紋側與短腳為負極(−)、長腳為正極(+)，反接可能損壞、漏液甚至爆裂',
+      '無極性；淺色條紋只是用來印容量數值',
+      '有極性；淺色條紋側與短腳為正極(+)',
+      '有極性；外殼淺色條紋側與短腳為負極(−)、長腳為正極(+)，反接可能損壞、漏液甚至爆裂',
       '有極性；接反只會讓充電變慢，不會有危險'
     ],
     ans: 2,
-    explain: '電解電容器具有極性！外殼白色負極條紋側與短腳為負極(−)、長腳為正極(+)，反接可能漏液、膨脹甚至爆裂。'
+    explain: '電解電容器具有極性！外殼淺色條紋側與短腳為負極(−)、無色帶之長腳側為正極(+)，反接可能漏液、膨脹甚至爆裂。'
   },
   {
     q: '比較下方兩種電容器符號，並請問下列哪一組零件「全部都有極性」？',
@@ -1148,18 +1194,19 @@ function initTasks() {
       desc: '請利用 <strong>電池 × 1、單切開關(SPST) × 1、電阻 × 1、LED × 2</strong>，繪製一個完整的<strong>並聯</strong>電路圖（開關與共用限流電阻位於<strong>單路</strong>，電流於 <strong>J+</strong> 分流進入兩條平行的 LED 支路，尾端於 <strong>J−</strong> 匯流回到電池負極），並標示電池與兩顆 LED 的 <strong>+ / −</strong> 極性。',
       mode: 'place', selectedTool: 'battery', pendingNode: null,
       nodes: {
-        TL: { x: 170, y: 120 }, M1: { x: 365, y: 120 }, J1: { x: 540, y: 120, lbl: 'J+', lblDy: -22 },
-        J1b: { x: 540, y: 210 }, J1c: { x: 540, y: 330 },
-        J2: { x: 820, y: 420, lbl: 'J−', lblDy: 26 },
-        J2b: { x: 820, y: 210 }, J2c: { x: 820, y: 330 },
-        BL: { x: 170, y: 420 }
+        TL: { x: 140, y: 125 },
+        J1: { x: 800, y: 125, lbl: 'J+', lblDy: -28 },
+        TR2: { x: 990, y: 125 },
+        J2: { x: 800, y: 455, lbl: 'J−', lblDy: 34 },
+        BR2: { x: 990, y: 455 },
+        BL: { x: 140, y: 455 }
       },
       slots: [
-        { id: 'bat',  label: '電池',       x: 170, y: 270, orient: 'v', w: 72,  h: 116, lblPos: 'left',   req: 'battery',  comp: null, flipped: false, pol: [0, 0] },
-        { id: 'sw',   label: '單路開關',   x: 290, y: 120, orient: 'h', w: 116, h: 64,  lblPos: 'top',    req: 'spst',     comp: null, flipped: false, pol: [0, 0] },
-        { id: 'res',  label: '共用電阻',   x: 440, y: 120, orient: 'h', w: 116, h: 64,  lblPos: 'top',    req: 'resistor', comp: null, flipped: false, pol: [0, 0] },
-        { id: 'led1', label: 'LED 支路 1', x: 680, y: 210, orient: 'h', w: 126, h: 64,  lblPos: 'top',    req: 'led',      comp: null, flipped: false, pol: [0, 0] },
-        { id: 'led2', label: 'LED 支路 2', x: 680, y: 330, orient: 'h', w: 126, h: 64,  lblPos: 'bottom', req: 'led',      comp: null, flipped: false, pol: [0, 0] }
+        { id: 'bat',  label: '電源電池',   x: 140, y: 290, orient: 'v', w: 72,  h: 130, lblPos: 'left',  req: 'battery',  comp: null, flipped: false, pol: [0, 0] },
+        { id: 'sw',   label: '單路開關',   x: 325, y: 125, orient: 'h', w: 130, h: 64,  lblPos: 'top',   req: 'spst',     comp: null, flipped: false, pol: [0, 0] },
+        { id: 'res',  label: '共用電阻',   x: 605, y: 125, orient: 'h', w: 130, h: 64,  lblPos: 'top',   req: 'resistor', comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led1', label: '支路 LED 1', x: 800, y: 290, orient: 'v', w: 72,  h: 130, lblPos: 'left',  req: 'led',      comp: null, flipped: false, pol: [0, 0] },
+        { id: 'led2', label: '支路 LED 2', x: 990, y: 290, orient: 'v', w: 72,  h: 130, lblPos: 'right', req: 'led',      comp: null, flipped: false, pol: [0, 0] }
       ],
       wires: []
     },
@@ -1622,6 +1669,25 @@ function renderTask(taskId) {
       </div>
       <p class="task-desc">${task.desc}</p>
 
+      <!-- 醒目大字體操作步驟說明（位於模擬器最上方，隨 A/B/C 模式即時高亮） -->
+      <div class="steps-guide-card no-print">
+        <h3 class="steps-guide-title">📖 操作步驟說明（請依 A → B → C 順序操作）</h3>
+        <div class="steps-list">
+          <div class="step-item ${task.mode==='place'?'active':''}">
+            ${task.mode==='place' ? '<span class="step-now-badge">目前模式</span>' : ''}
+            <strong>步驟 A｜放置零件：</strong>先點選左側「零件符號工具箱」的元件，再點擊畫布上的「虛線槽位」放入；放入有極性元件後，點「↻ 翻轉」可對調方向。
+          </div>
+          <div class="step-item ${task.mode==='wire'?'active':''}">
+            ${task.mode==='wire' ? '<span class="step-now-badge">目前模式</span>' : ''}
+            <strong>步驟 B｜畫線接線：</strong>依序點擊畫布上的兩個「藍色端點圓圈」，即可連成導線；再次點擊已畫好的導線可刪除。
+          </div>
+          <div class="step-item ${task.mode==='pol'?'active':''}">
+            ${task.mode==='pol' ? '<span class="step-now-badge">目前模式</span>' : ''}
+            <strong>步驟 C｜標示 +/− 極性：</strong>點擊畫布上有極性元件旁的「?」圓形標籤，標記正確的「＋」與「−」極性。
+          </div>
+        </div>
+      </div>
+
       <div class="sim-toolbar no-print">
         <div class="mode-group">
           <button type="button" class="mode-btn ${task.mode==='place'?'active':''}" onclick="setTaskMode('${taskId}','place')">A｜放置零件</button>
@@ -1659,7 +1725,7 @@ function renderTask(taskId) {
         </aside>
 
         <div class="canvas-wrap">
-          <svg class="circuit-svg" viewBox="0 0 960 500" id="svg-${taskId}">
+          <svg class="circuit-svg" viewBox="${taskId === 'q4' ? '0 0 1120 520' : '0 0 960 500'}" id="svg-${taskId}">
             <!-- 已連接導線 -->
             ${task.wires.map((w, i) => {
               const a = terms[w.a], b = terms[w.b];
@@ -1727,7 +1793,6 @@ function renderTask(taskId) {
               </g>`;
             }).join('')}
           </svg>
-          <div class="hint-banner">${hintText}</div>
         </div>
       </div>
 
